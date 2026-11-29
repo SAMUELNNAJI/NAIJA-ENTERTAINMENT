@@ -1,6 +1,7 @@
 """Dashboard views — creator studio and the admin control panel."""
 import logging
 import uuid
+from io import BytesIO
 from datetime import timedelta
 
 from django.conf import settings
@@ -8,12 +9,14 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.core.files.storage import default_storage
+from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image, ImageOps
 
 from . import content, views_seo
 from .forms import PayoutAccountForm, PayoutRequestForm, PostForm, SponsorAdForm
@@ -26,6 +29,44 @@ from .email_service import (
 )
 
 logger = logging.getLogger(__name__)
+
+SPONSOR_BANNER_TARGET_BYTES = 250 * 1024
+SPONSOR_BANNER_MAX_SIZE = (1600, 900)
+
+
+def _optimise_sponsor_banner(upload):
+    """Return a compact WebP sponsor banner without cropping its content."""
+    with Image.open(upload) as source:
+        # Animated GIFs are retained as an image, using their opening frame.
+        # Sponsor placements are static banners, and this permits reliable
+        # size limits and immediate browser display.
+        source.seek(0)
+        image = ImageOps.exif_transpose(source).copy()
+
+    if image.mode not in ("RGB", "RGBA"):
+        image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+
+    image.thumbnail(SPONSOR_BANNER_MAX_SIZE, Image.Resampling.LANCZOS)
+    quality = 86
+    while True:
+        data = BytesIO()
+        image.save(data, format="WEBP", quality=quality, method=6)
+        if data.tell() <= SPONSOR_BANNER_TARGET_BYTES or quality <= 45:
+            break
+        quality -= 8
+
+    # Very detailed images can still exceed the byte target at low quality.
+    # Downscale them incrementally, never crop them, until they are compact.
+    while data.tell() > SPONSOR_BANNER_TARGET_BYTES and min(image.size) > 160:
+        image = image.resize(
+            (max(1, int(image.width * .85)), max(1, int(image.height * .85))),
+            Image.Resampling.LANCZOS,
+        )
+        data = BytesIO()
+        image.save(data, format="WEBP", quality=45, method=6)
+
+    data.seek(0)
+    return ContentFile(data.read())
 
 
 def _creator_or_none(user):
@@ -64,15 +105,16 @@ def _apply_ad_cover_upload(sponsor, upload):
     """Persist an uploaded banner under MEDIA_ROOT and point *sponsor* at it."""
     if not upload:
         return
-    ext = upload.name.rsplit(".", 1)[-1].lower()
-    name = f"covers/{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:8]}.{ext}"
+    name = f"covers/{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:8]}.webp"
     # Drop the previous banner when a new upload replaces it.
     if sponsor.image_url.startswith(settings.MEDIA_URL):
         try:
             default_storage.delete(sponsor.image_url[len(settings.MEDIA_URL):])
         except FileNotFoundError:
             pass
-    sponsor.image_url = settings.MEDIA_URL + default_storage.save(name, upload)
+    sponsor.image_url = settings.MEDIA_URL + default_storage.save(
+        name, _optimise_sponsor_banner(upload)
+    )
 
 
 def _is_creator_mode(request):

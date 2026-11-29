@@ -51,6 +51,98 @@
   });
 
   /* ---------------------------------------------------------
+     Sponsor banners
+     Keep the current creative on screen until the next one has
+     completely loaded. Broken campaign images are never displayed.
+     --------------------------------------------------------- */
+  $$('[data-sponsor-rotation]').forEach(function (rotation) {
+    var banners = $$('[data-sponsor-item]', rotation);
+    if (!banners.length) return;
+
+    var current = 0;
+    var delay = 8000;
+    var timer;
+
+    function imageFor(index) {
+      return $('[data-sponsor-image]', banners[index]);
+    }
+
+    function show(index) {
+      var next = banners[index];
+      var image = imageFor(index);
+      if (!next || !image) return false;
+
+      // complete/naturalWidth covers an image served from cache.
+      if (image.complete && image.naturalWidth > 0) {
+        banners[current].classList.remove('is-current');
+        banners[current].hidden = true;
+        next.hidden = false;
+        next.classList.add('is-current');
+        current = index;
+        return true;
+      }
+      return false;
+    }
+
+    function rotate() {
+      if (banners.length < 2) return;
+      var next = (current + 1) % banners.length;
+      var candidate = imageFor(next);
+      if (!candidate) return schedule();
+
+      // Set the source on an off-DOM Image. This guarantees a loaded image
+      // before the visible banner changes, including after a lazy load.
+      var preloader = new Image();
+      preloader.onload = function () {
+        candidate.src = preloader.src;
+        show(next);
+        schedule();
+      };
+      preloader.onerror = function () {
+        var currentBanner = banners[current];
+        banners[next].remove();
+        banners = $$('[data-sponsor-item]', rotation);
+        current = banners.indexOf(currentBanner);
+        if (current < 0) current = 0;
+        schedule();
+      };
+      preloader.src = candidate.currentSrc || candidate.src;
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      if (banners.length > 1) timer = setTimeout(rotate, delay);
+    }
+
+    // If the first campaign fails, promote the first fully loaded fallback.
+    var firstImage = imageFor(current);
+    if (firstImage) {
+      firstImage.addEventListener('error', function () {
+        banners[current].remove();
+        banners = $$('[data-sponsor-item]', rotation);
+        current = 0;
+        if (!banners.length) { rotation.remove(); return; }
+        var fallback = imageFor(current);
+        if (!fallback) { rotation.remove(); return; }
+        var fallbackPreloader = new Image();
+        fallbackPreloader.onload = function () {
+          fallback.src = fallbackPreloader.src;
+          show(current);
+          schedule();
+        };
+        fallbackPreloader.onerror = function () {
+          fallback.parentNode.remove();
+          banners = $$('[data-sponsor-item]', rotation);
+          if (!banners.length) rotation.remove();
+          else schedule();
+        };
+        fallbackPreloader.src = fallback.currentSrc || fallback.src;
+      }, { once: true });
+    }
+    schedule();
+  });
+
+  /* ---------------------------------------------------------
      Toast helper
      --------------------------------------------------------- */
   var toastEl = $('.toast');

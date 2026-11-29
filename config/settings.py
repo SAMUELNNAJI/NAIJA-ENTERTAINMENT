@@ -141,6 +141,11 @@ STORAGES = {
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media")))
 
+# Sponsor uploads are converted to compact WebP files before they are stored.
+# Allow a high-resolution source image through the request so the optimizer
+# can do its job, while the form still enforces the final safety limit.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 15 * 1024 * 1024
+
 # --- production hardening (applied whenever DEBUG is off) ---
 # Render terminates TLS at its edge proxy and forwards the scheme via
 # X-Forwarded-Proto; Django needs that to treat requests as HTTPS.

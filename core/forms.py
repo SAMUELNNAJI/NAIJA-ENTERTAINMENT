@@ -12,6 +12,7 @@ from django.contrib.auth.forms import (
 )
 from django.contrib.auth.models import User
 from django.db.models import Q
+from PIL import Image, UnidentifiedImageError
 
 from .models import Comment, Notification, PayoutAccount, PayoutRequest, Post, SponsorAd
 
@@ -245,7 +246,7 @@ class SponsorAdForm(BootstrapFormMixin, forms.ModelForm):
     cover_upload = forms.FileField(
         required=False,
         label="Banner image upload",
-        help_text="JPG, PNG, GIF or WebP up to 5 MB. Overrides the banner URL when provided.",
+        help_text="JPG, PNG, GIF or WebP up to 15 MB. Uploads are optimized to about 250 KB and keep their full image.",
     )
 
     class Meta:
@@ -259,11 +260,22 @@ class SponsorAdForm(BootstrapFormMixin, forms.ModelForm):
     def clean_cover_upload(self):
         upload = self.cleaned_data.get("cover_upload")
         if upload:
-            if upload.size > 5 * 1024 * 1024:
-                raise forms.ValidationError("Banner images must be 5 MB or smaller.")
+            if upload.size > 15 * 1024 * 1024:
+                raise forms.ValidationError("Banner images must be 15 MB or smaller.")
             ext = upload.name.rsplit(".", 1)[-1].lower()
             if ext not in ("jpg", "jpeg", "png", "gif", "webp"):
                 raise forms.ValidationError("Use a JPG, PNG, GIF or WebP image.")
+            try:
+                image = Image.open(upload)
+                image.verify()
+                upload.seek(0)
+                image = Image.open(upload)
+                if image.width * image.height > 40_000_000:
+                    raise forms.ValidationError("Banner images must be 40 megapixels or smaller.")
+            except (UnidentifiedImageError, OSError, SyntaxError):
+                raise forms.ValidationError("Upload a valid image file.")
+            finally:
+                upload.seek(0)
         return upload
 
     def clean(self):
