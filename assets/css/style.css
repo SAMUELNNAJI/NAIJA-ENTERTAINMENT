@@ -2756,3 +2756,292 @@ input.field, select.field {
   width: 100% !important;
   box-sizing: border-box !important;
 }
+
+/* ============================================================
+   SPONSOR AD MODAL — mad neon-glass design
+   ============================================================ */
+.sp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+.sp-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* backdrop */
+.sp-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 5, 10, .82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+/* box */
+.sp-modal__box {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #0d0d16 0%, #111124 55%, #0a0a14 100%);
+  border: 1px solid rgba(185, 255, 61, .22);
+  box-shadow:
+    0 0 0 1px rgba(185, 255, 61, .08),
+    0 32px 80px rgba(0, 0, 0, .72),
+    0 0 60px rgba(185, 255, 61, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .06);
+  transform: translateY(28px) scale(.96);
+  transition: transform .38s cubic-bezier(.22,.68,0,1.2);
+  scrollbar-width: none;
+}
+
+.sp-modal__box::-webkit-scrollbar { display: none; }
+
+.sp-modal.is-open .sp-modal__box {
+  transform: translateY(0) scale(1);
+}
+
+/* glow orbs */
+.sp-modal__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(60px);
+  opacity: .28;
+}
+
+.sp-modal__orb--lime {
+  width: 220px; height: 220px;
+  top: -60px; left: -40px;
+  background: #b9ff3d;
+}
+
+.sp-modal__orb--violet {
+  width: 180px; height: 180px;
+  bottom: -50px; right: -30px;
+  background: #7c6cff;
+}
+
+.sp-modal__orb--pink {
+  width: 140px; height: 140px;
+  top: 40%; left: 60%;
+  background: #ff5edb;
+  opacity: .18;
+}
+
+/* scan-line overlay */
+.sp-modal__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 24px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, .018) 2px,
+    rgba(255, 255, 255, .018) 4px
+  );
+  z-index: 2;
+}
+
+/* top bar */
+.sp-modal__topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+
+/* "Sponsored" badge */
+.sp-modal__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(185, 255, 61, .10);
+  border: 1px solid rgba(185, 255, 61, .28);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #b9ff3d;
+}
+
+.sp-modal__badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #b9ff3d;
+  box-shadow: 0 0 8px 2px rgba(185, 255, 61, .7);
+  animation: sp-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sp-pulse {
+  0%, 100% { box-shadow: 0 0 8px 2px rgba(185, 255, 61, .7); }
+  50%       { box-shadow: 0 0 14px 5px rgba(185, 255, 61, .25); }
+}
+
+/* close button */
+.sp-modal__close {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .10);
+  background: rgba(255, 255, 255, .06);
+  color: rgba(255, 255, 255, .65);
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .18s, color .18s, border-color .18s, transform .18s;
+}
+
+.sp-modal__close:hover {
+  background: rgba(255, 94, 219, .18);
+  border-color: rgba(255, 94, 219, .55);
+  color: #ff5edb;
+  transform: rotate(90deg);
+}
+
+/* stage — holds the rotating ads */
+.sp-modal__stage {
+  position: relative;
+  z-index: 3;
+  padding: 0 16px 6px;
+}
+
+.sp-modal__item {
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .08);
+  text-decoration: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.sp-modal__item:not(.is-current) { display: none; }
+
+.sp-modal__item:hover {
+  border-color: rgba(185, 255, 61, .40);
+  box-shadow: 0 0 24px rgba(185, 255, 61, .12);
+}
+
+.sp-modal__img {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  object-fit: cover;
+}
+
+/* caption bar under image */
+.sp-modal__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, .04);
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+
+.sp-modal__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, .82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-modal__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  color: #b9ff3d;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* dot indicators */
+.sp-modal__dots {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 16px 16px;
+}
+
+.sp-modal__dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, .22);
+  cursor: pointer;
+  padding: 0;
+  transition: background .2s, transform .2s, width .2s;
+}
+
+.sp-modal__dot.is-active {
+  width: 22px;
+  border-radius: 999px;
+  background: #b9ff3d;
+  box-shadow: 0 0 8px rgba(185, 255, 61, .6);
+}
+
+/* prevent body scroll when modal open */
+body.sp-modal-open {
+  overflow: hidden;
+}
+
+/* desktop — ensure the whole box never overflows viewport height */
+@media (min-width: 601px) {
+  .sp-modal__box {
+    max-height: min(calc(100dvh - 48px), 760px);
+  }
+
+  .sp-modal__img {
+    max-height: 44vh;
+  }
+}
+
+/* mobile */
+@media (max-width: 600px) {
+  .sp-modal__box {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px 20px 12px 12px;
+  }
+
+  .sp-modal__img {
+    max-height: 48vw;
+    min-height: 180px;
+  }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .sp-modal,
+  .sp-modal__box { transition: none; }
+  .sp-modal__badge-dot { animation: none; }
+}

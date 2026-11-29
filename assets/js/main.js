@@ -863,4 +863,92 @@
     }
   })();
 
+  /* ---------------------------------------------------------
+     Sponsor Ad Modal
+     --------------------------------------------------------- */
+  (function () {
+    var modal = document.getElementById('spModal');
+    if (!modal) return;
+
+    var items    = $$('[data-sponsor-item]', modal);
+    var dots     = $$('[data-sp-dot]', modal);
+    var total    = items.length;
+    var current  = 0;
+    var rotateTimer = null;
+    var ROTATE_MS   = 4500;
+    var reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* --- open / close --- */
+    function openModal() {
+      modal.removeAttribute('hidden');
+      requestAnimationFrame(function () {
+        modal.classList.add('is-open');
+      });
+      document.body.classList.add('sp-modal-open');
+      modal.focus();
+      if (total > 1 && !reduced) startRotation();
+    }
+
+    function closeModal() {
+      modal.classList.remove('is-open');
+      stopRotation();
+      modal.addEventListener('transitionend', function handler() {
+        modal.setAttribute('hidden', '');
+        document.body.classList.remove('sp-modal-open');
+        modal.removeEventListener('transitionend', handler);
+      });
+    }
+
+    /* --- show modal 1.8 s after page load --- */
+    window.addEventListener('load', function () {
+      setTimeout(openModal, 1800);
+    });
+
+    /* --- close triggers --- */
+    modal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-sp-close]')) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    });
+
+    /* --- slide rotation --- */
+    function goTo(index) {
+      items[current].classList.remove('is-current');
+      items[current].setAttribute('hidden', '');
+      if (dots[current]) dots[current].classList.remove('is-active');
+
+      current = ((index % total) + total) % total;
+
+      items[current].classList.add('is-current');
+      items[current].removeAttribute('hidden');
+      if (dots[current]) dots[current].classList.add('is-active');
+    }
+
+    function startRotation() {
+      stopRotation();
+      rotateTimer = setInterval(function () { goTo(current + 1); }, ROTATE_MS);
+    }
+
+    function stopRotation() {
+      if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
+    }
+
+    /* dot click */
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        var idx = parseInt(dot.getAttribute('data-sp-dot'), 10);
+        goTo(idx);
+        if (!reduced) { stopRotation(); startRotation(); }
+      });
+    });
+
+    /* pause rotation on hover / focus */
+    modal.addEventListener('mouseenter', stopRotation);
+    modal.addEventListener('mouseleave', function () { if (total > 1 && !reduced) startRotation(); });
+    modal.addEventListener('focusin',  stopRotation);
+    modal.addEventListener('focusout', function () { if (total > 1 && !reduced) startRotation(); });
+  })();
+
 })();
