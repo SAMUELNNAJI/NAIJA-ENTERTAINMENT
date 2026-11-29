@@ -2758,8 +2758,10 @@ input.field, select.field {
 }
 
 /* ============================================================
-   SPONSOR AD MODAL — mad neon-glass design
+   SPONSOR AD MODAL — mad neon-glass design  v2
    ============================================================ */
+
+/* ---- overlay ---- */
 .sp-modal {
   position: fixed;
   inset: 0;
@@ -2767,281 +2769,332 @@ input.field, select.field {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 20px;
   opacity: 0;
   visibility: hidden;
-  transition: opacity .35s ease, visibility .35s ease;
+  transition: opacity .4s ease, visibility .4s ease;
 }
-
 .sp-modal.is-open {
   opacity: 1;
   visibility: visible;
 }
 
-/* backdrop */
+/* ---- backdrop ---- */
 .sp-modal__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(4, 5, 10, .82);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(3, 4, 10, .88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
 }
 
-/* box */
+/* ---- CARD — shared base ---- */
 .sp-modal__box {
   position: relative;
   z-index: 1;
-  width: min(520px, 100%);
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  overflow-x: hidden;
-  border-radius: 24px;
-  background: linear-gradient(145deg, #0d0d16 0%, #111124 55%, #0a0a14 100%);
-  border: 1px solid rgba(185, 255, 61, .22);
+  border-radius: 28px;
+  background:
+    linear-gradient(160deg,
+      rgba(185,255,61,.07)  0%,
+      rgba(13,13,26,1)      28%,
+      rgba(10,10,20,1)      72%,
+      rgba(124,108,255,.09) 100%);
+  border: 1px solid rgba(185,255,61,.25);
   box-shadow:
-    0 0 0 1px rgba(185, 255, 61, .08),
-    0 32px 80px rgba(0, 0, 0, .72),
-    0 0 60px rgba(185, 255, 61, .08),
-    inset 0 1px 0 rgba(255, 255, 255, .06);
-  transform: translateY(28px) scale(.96);
-  transition: transform .38s cubic-bezier(.22,.68,0,1.2);
-  scrollbar-width: none;
+    0 0 0 1px rgba(255,255,255,.04),
+    0 40px 100px rgba(0,0,0,.85),
+    0 0 80px rgba(185,255,61,.07),
+    inset 0 1px 0 rgba(255,255,255,.07);
+  overflow: hidden;
+  transform: translateY(32px) scale(.95);
+  transition: transform .42s cubic-bezier(.22,.68,0,1.18);
 }
-
-.sp-modal__box::-webkit-scrollbar { display: none; }
-
 .sp-modal.is-open .sp-modal__box {
   transform: translateY(0) scale(1);
 }
 
-/* glow orbs */
+/* ---- glow orbs ---- */
 .sp-modal__orb {
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  filter: blur(60px);
-  opacity: .28;
+  filter: blur(72px);
 }
+.sp-modal__orb--lime   { width:280px; height:280px; top:-80px; left:-60px;  background:#b9ff3d; opacity:.22; }
+.sp-modal__orb--violet { width:220px; height:220px; bottom:-70px; right:-40px; background:#7c6cff; opacity:.28; }
+.sp-modal__orb--pink   { width:160px; height:160px; top:38%; left:52%; background:#ff5edb; opacity:.14; }
 
-.sp-modal__orb--lime {
-  width: 220px; height: 220px;
-  top: -60px; left: -40px;
-  background: #b9ff3d;
-}
-
-.sp-modal__orb--violet {
-  width: 180px; height: 180px;
-  bottom: -50px; right: -30px;
-  background: #7c6cff;
-}
-
-.sp-modal__orb--pink {
-  width: 140px; height: 140px;
-  top: 40%; left: 60%;
-  background: #ff5edb;
-  opacity: .18;
-}
-
-/* scan-line overlay */
+/* ---- scan-lines ---- */
 .sp-modal__scanlines {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: 24px;
+  z-index: 10;
+  border-radius: 28px;
   background: repeating-linear-gradient(
     0deg,
-    transparent,
-    transparent 2px,
-    rgba(255, 255, 255, .018) 2px,
-    rgba(255, 255, 255, .018) 4px
+    transparent 0px, transparent 3px,
+    rgba(255,255,255,.016) 3px, rgba(255,255,255,.016) 4px
   );
-  z-index: 2;
 }
 
-/* top bar */
+/* ---- top bar ---- */
 .sp-modal__topbar {
   position: relative;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 16px 10px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
 }
 
-/* "Sponsored" badge */
+/* ---- Sponsored badge ---- */
 .sp-modal__badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  background: rgba(185, 255, 61, .10);
-  border: 1px solid rgba(185, 255, 61, .28);
+  gap: 8px;
+  background: rgba(185,255,61,.10);
+  border: 1px solid rgba(185,255,61,.30);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   font-size: 10px;
   font-weight: 900;
-  letter-spacing: .14em;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: #b9ff3d;
+  text-shadow: 0 0 10px rgba(185,255,61,.5);
 }
-
 .sp-modal__badge-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
   background: #b9ff3d;
-  box-shadow: 0 0 8px 2px rgba(185, 255, 61, .7);
+  flex-shrink: 0;
+  box-shadow: 0 0 10px 3px rgba(185,255,61,.75);
   animation: sp-pulse 1.6s ease-in-out infinite;
 }
-
 @keyframes sp-pulse {
-  0%, 100% { box-shadow: 0 0 8px 2px rgba(185, 255, 61, .7); }
-  50%       { box-shadow: 0 0 14px 5px rgba(185, 255, 61, .25); }
+  0%,100% { box-shadow: 0 0 10px 3px rgba(185,255,61,.75); }
+  50%     { box-shadow: 0 0 4px  1px rgba(185,255,61,.20); }
 }
 
-/* close button */
+/* ---- close button ---- */
 .sp-modal__close {
   display: grid;
   place-items: center;
-  width: 34px; height: 34px;
+  width: 36px; height: 36px;
+  flex-shrink: 0;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, .10);
-  background: rgba(255, 255, 255, .06);
-  color: rgba(255, 255, 255, .65);
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.60);
   cursor: pointer;
   font-family: inherit;
-  transition: background .18s, color .18s, border-color .18s, transform .18s;
+  transition: background .18s, color .18s, border-color .18s, transform .22s;
 }
-
 .sp-modal__close:hover {
-  background: rgba(255, 94, 219, .18);
-  border-color: rgba(255, 94, 219, .55);
+  background: rgba(255,94,219,.20);
+  border-color: rgba(255,94,219,.55);
   color: #ff5edb;
   transform: rotate(90deg);
 }
 
-/* stage — holds the rotating ads */
+/* ---- stage ---- */
 .sp-modal__stage {
   position: relative;
-  z-index: 3;
-  padding: 0 16px 6px;
+  z-index: 4;
 }
-
 .sp-modal__item {
   display: block;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .08);
   text-decoration: none;
-  transition: border-color .2s, box-shadow .2s;
+  transition: opacity .3s;
 }
-
 .sp-modal__item:not(.is-current) { display: none; }
 
-.sp-modal__item:hover {
-  border-color: rgba(185, 255, 61, .40);
-  box-shadow: 0 0 24px rgba(185, 255, 61, .12);
-}
-
+/* ---- image ---- */
 .sp-modal__img {
   display: block;
   width: 100%;
-  max-height: 52vh;
   object-fit: cover;
+  object-position: center;
 }
 
-/* caption bar under image */
+/* ---- caption ---- */
 .sp-modal__caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, .04);
-  border-top: 1px solid rgba(255, 255, 255, .06);
+  gap: 14px;
+  padding: 14px 20px;
+  background: rgba(0,0,0,.35);
+  border-top: 1px solid rgba(255,255,255,.07);
 }
-
 .sp-modal__title {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  color: rgba(255, 255, 255, .82);
+  color: rgba(255,255,255,.85);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .sp-modal__cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   flex-shrink: 0;
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: .06em;
-  color: #b9ff3d;
+  letter-spacing: .07em;
   text-transform: uppercase;
+  color: #b9ff3d;
+  text-shadow: 0 0 8px rgba(185,255,61,.5);
   white-space: nowrap;
 }
 
-/* dot indicators */
+/* ---- dots ---- */
 .sp-modal__dots {
   position: relative;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   justify-content: center;
-  gap: 7px;
-  padding: 12px 16px 16px;
+  gap: 8px;
+  padding: 12px 20px 16px;
 }
-
 .sp-modal__dot {
   width: 7px; height: 7px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, .22);
-  cursor: pointer;
   padding: 0;
-  transition: background .2s, transform .2s, width .2s;
+  background: rgba(255,255,255,.20);
+  cursor: pointer;
+  transition: width .25s, background .25s, box-shadow .25s;
 }
-
 .sp-modal__dot.is-active {
-  width: 22px;
+  width: 24px;
   border-radius: 999px;
   background: #b9ff3d;
-  box-shadow: 0 0 8px rgba(185, 255, 61, .6);
+  box-shadow: 0 0 10px rgba(185,255,61,.65);
 }
 
-/* prevent body scroll when modal open */
-body.sp-modal-open {
-  overflow: hidden;
-}
+/* lock scroll */
+body.sp-modal-open { overflow: hidden; }
 
-/* desktop — ensure the whole box never overflows viewport height */
-@media (min-width: 601px) {
-  .sp-modal__box {
-    max-height: min(calc(100dvh - 48px), 760px);
-  }
-
-  .sp-modal__img {
-    max-height: 44vh;
-  }
-}
-
-/* mobile */
+/* ==========================================================
+   MOBILE  ( ≤ 600px ) — single column, full width
+   ========================================================== */
 @media (max-width: 600px) {
+  .sp-modal { padding: 12px; align-items: flex-end; }
+
   .sp-modal__box {
     width: 100%;
     max-height: calc(100dvh - 24px);
-    border-radius: 20px 20px 12px 12px;
+    border-radius: 24px 24px 16px 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .sp-modal__box::-webkit-scrollbar { display: none; }
+
+  .sp-modal__img {
+    height: 52vw;
+    min-height: 190px;
+    max-height: 260px;
+  }
+}
+
+/* ==========================================================
+   DESKTOP  ( ≥ 601px ) — two-column layout
+   Image left  |  content right
+   Never taller than the viewport
+   ========================================================== */
+@media (min-width: 601px) {
+  .sp-modal { padding: 32px; align-items: center; }
+
+  .sp-modal__box {
+    width: min(820px, 100%);
+    max-height: calc(100dvh - 64px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* topbar spans full width */
+  .sp-modal__topbar {
+    flex-shrink: 0;
+    padding: 18px 24px 14px;
+  }
+
+  /* stage + caption side by side */
+  .sp-modal__stage {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .sp-modal__item {
+    display: none;        /* hidden by default */
+    height: 100%;
+  }
+  .sp-modal__item.is-current {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: 0;
   }
 
   .sp-modal__img {
-    max-height: 48vw;
-    min-height: 180px;
+    width: 100%;
+    height: 100%;
+    max-height: calc(100dvh - 180px);
+    min-height: 320px;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  /* right panel — caption becomes a side panel */
+  .sp-modal__caption {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 20px;
+    padding: 28px 26px 24px;
+    border-top: none;
+    border-left: 1px solid rgba(255,255,255,.07);
+    background: rgba(0,0,0,.55);
+    min-height: 0;
+  }
+
+  .sp-modal__title {
+    font-size: 18px;
+    font-weight: 800;
+    white-space: normal;
+    line-height: 1.35;
+    color: #fff;
+    letter-spacing: -.02em;
+  }
+
+  .sp-modal__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: linear-gradient(120deg, rgba(185,255,61,.18), rgba(185,255,61,.08));
+    border: 1px solid rgba(185,255,61,.35);
+    font-size: 12px;
+    letter-spacing: .08em;
+    transition: background .2s, box-shadow .2s;
+  }
+  .sp-modal__cta:hover {
+    background: rgba(185,255,61,.28);
+    box-shadow: 0 0 20px rgba(185,255,61,.25);
+  }
+
+  .sp-modal__dots {
+    flex-shrink: 0;
+    padding: 14px 24px 18px;
   }
 }
 
 /* reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .sp-modal,
-  .sp-modal__box { transition: none; }
+  .sp-modal, .sp-modal__box { transition: none; }
   .sp-modal__badge-dot { animation: none; }
 }
