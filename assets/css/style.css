@@ -2905,12 +2905,17 @@ input.field, select.field {
   position: relative;
   z-index: 4;
 }
+
+/* Hide ALL items by default — no reliance on [hidden] attribute */
 .sp-modal__item {
-  display: block;
+  display: none !important;
   text-decoration: none;
-  transition: opacity .3s;
 }
-.sp-modal__item:not(.is-current) { display: none; }
+
+/* Show only the current one */
+.sp-modal__item.is-current {
+  display: block !important;
+}
 
 /* ---- image ---- */
 .sp-modal__img {
@@ -3023,20 +3028,18 @@ body.sp-modal-open { overflow: hidden; }
     padding: 18px 24px 14px;
   }
 
-  /* stage + caption side by side */
+  /* stage */
   .sp-modal__stage {
     flex: 1 1 auto;
     min-height: 0;
   }
 
-  .sp-modal__item {
-    display: none;        /* hidden by default */
-    height: 100%;
-  }
+  /* desktop: current item becomes the two-column grid */
   .sp-modal__item.is-current {
-    display: grid;
+    display: grid !important;
     grid-template-columns: 1fr 320px;
     min-height: 0;
+    height: 100%;
   }
 
   .sp-modal__img {

@@ -916,13 +916,11 @@
     /* --- slide rotation --- */
     function goTo(index) {
       items[current].classList.remove('is-current');
-      items[current].setAttribute('hidden', '');
       if (dots[current]) dots[current].classList.remove('is-active');
 
       current = ((index % total) + total) % total;
 
       items[current].classList.add('is-current');
-      items[current].removeAttribute('hidden');
       if (dots[current]) dots[current].classList.add('is-active');
     }
 
