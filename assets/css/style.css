@@ -2358,58 +2358,6 @@ select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0); }
 .btn--primary { background: var(--grad-emerald); background-size: 180% 100%; box-shadow: 0 10px 24px -12px rgba(11, 107, 63, .8); }
-
-/* Site-wide sponsor banner.  The stage has a stable height so a rotating
-   creative never makes the page jump while its replacement is loading. */
-.sponsor-banner {
-  position: relative;
-  z-index: 1;
-  width: min(1180px, calc(100% - 40px));
-  margin: 18px auto 0;
-}
-.sponsor-banner__label {
-  position: absolute;
-  z-index: 2;
-  top: 9px;
-  left: 9px;
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: rgba(3, 22, 14, .82);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  line-height: 1;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-.sponsor-banner__stage {
-  overflow: hidden;
-  min-height: 88px;
-  border: 1px solid var(--border, rgba(12, 69, 42, .16));
-  border-radius: 14px;
-  background: var(--surface, #fff);
-  box-shadow: 0 10px 28px rgba(3, 37, 21, .08);
-}
-.sponsor-banner__item {
-  display: block;
-  opacity: 0;
-  transition: opacity .32s ease;
-}
-.sponsor-banner__item.is-current { opacity: 1; }
-.sponsor-banner__item[hidden] { display: none; }
-.sponsor-banner__item img {
-  display: block;
-  width: 100%;
-  height: clamp(88px, 11vw, 150px);
-  object-fit: contain;
-  background: var(--surface, #fff);
-}
-@media (max-width: 640px) {
-  .sponsor-banner { width: min(100% - 24px, 1180px); margin-top: 12px; }
-  .sponsor-banner__stage { min-height: 72px; border-radius: 11px; }
-  .sponsor-banner__item img { height: 72px; }
-}
 .btn--primary:hover { box-shadow: 0 16px 34px -14px rgba(11, 107, 63, .85); filter: saturate(1.08); }
 .btn--primary::after {
   content: "";
@@ -2808,4 +2756,3 @@ input.field, select.field {
   width: 100% !important;
   box-sizing: border-box !important;
 }
-
