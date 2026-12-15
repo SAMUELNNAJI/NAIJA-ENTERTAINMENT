@@ -4,24 +4,13 @@
 {% block title %}The Nigerian Entrepreneur — Real Business Insights, Greater Opportunities{% endblock %}
 {% block meta_description %}Business news, finance guides, startup stories, affiliate marketing and Crypto / Web3.0 insights for Nigerian entrepreneurs.{% endblock %}
 {% block page_id %}home{% endblock %}
+{% block site_sponsored_card %}{% endblock %}
+{% block og_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
+{% block twitter_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
 
 {% block content %}
-<!-- ================= HERO ================= -->
-<section class="page-hero t-business">
-  <div class="hero-scene hero-scene--cover"><img src="{% static 'img/photos/hero-home.jpg' %}" alt="Nigerian entrepreneur working on a laptop in a bright office"></div>
-  <div class="container page-hero__body">
-    <span class="badge-live">Welcome to The Nigerian Entrepreneur</span>
-    <h1>Real Business Insights.<br><span style="color:var(--gold)">Greater Opportunities.</span></h1>
-    <p>We share practical tips, trusted news and valuable resources to help Nigerian entrepreneurs start, scale and succeed. Turn your knowledge into wealth with us — helping Nigerians build wealth and create the future they want.</p>
-    <div class="page-hero__actions">
-      <a class="btn btn--light" href="#latest">
-        Explore Latest Articles
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </a>
-      <a class="btn btn--outline-light" href="{% url 'page' 'about' %}">About Us</a>
-    </div>
-  </div>
-</section>
+{% include "includes/editorial_hero.html" %}
+{% include "includes/market_ticker.html" %}
 
 <!-- ================= CATEGORY CARDS ================= -->
 <section class="container section cat-section" data-carousel>
@@ -206,42 +195,57 @@
   </aside>
 </section>
 
-<!-- ================= NEWEST POSTS ================= -->
-<section class="container latest-posts" id="latest-posts" aria-labelledby="newest-posts-heading">
-  <div class="headline-row latest-posts__heading">
-    <div>
-      <span class="section__eyebrow">Just published</span>
-      <h2 class="section__title" id="newest-posts-heading">Newest posts</h2>
+<!-- ================= LATEST STORIES + MARKET ROUNDUPS ================= -->
+<section class="home-latest" id="latest-posts" aria-labelledby="newest-posts-heading">
+  <div class="home-latest__inner">
+    <div class="home-latest__stories">
+      <div class="home-latest__heading">
+        <h2 id="newest-posts-heading">Other Stories</h2>
+        <a href="{% url 'latest_posts' %}">View all</a>
+      </div>
+
+      {% if latest_posts %}
+      <div class="home-latest__grid">
+        {% for article in latest_posts %}
+        <article class="home-latest-card">
+          <a class="home-latest-card__image" href="{{ article.url }}">
+            <img src="{% if article.is_external_image %}{{ article.image }}{% else %}{% static article.image %}{% endif %}"
+                 alt="{{ article.alt }}"
+                 loading="lazy"
+                 decoding="async">
+          </a>
+          <a class="home-latest-card__category home-latest-card__category--{{ article.category }}" href="{% url 'category' article.category %}">{{ article.tag }}</a>
+          <h3><a href="{{ article.url }}">{{ article.title }}</a></h3>
+          <p>{{ article.excerpt|truncatewords:22 }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="home-latest__empty">No stories have been published yet.</p>
+      {% endif %}
     </div>
-    {% if latest_page_obj.paginator.count %}
-    <p class="latest-posts__count">Showing {{ latest_page_obj.start_index }}–{{ latest_page_obj.end_index }} of {{ latest_page_obj.paginator.count }} stories</p>
-    {% endif %}
-  </div>
 
-  {% if latest_posts %}
-  <div class="latest-posts__grid">
-    {% for article in latest_posts %}
-    {% include "includes/mini_card.html" with hidden=False %}
-    {% endfor %}
+    <aside class="home-roundups" aria-labelledby="market-roundups-heading">
+      <div class="home-latest__heading">
+        <h2 id="market-roundups-heading">Market Roundups</h2>
+        <a href="{% url 'market_briefs' %}">View all</a>
+      </div>
+      <div class="home-roundups__list">
+        {% for roundup in market_roundups %}
+        <article class="home-roundup">
+          <p class="home-roundup__meta">{{ roundup.date }} · {{ roundup.time }} min read</p>
+          <h3><a href="{{ roundup.url }}">{{ roundup.title }}</a></h3>
+          <p>{{ roundup.excerpt|truncatewords:19 }}</p>
+        </article>
+        {% empty %}
+        <p class="home-latest__empty">No market roundups have been published yet.</p>
+        {% endfor %}
+      </div>
+    </aside>
   </div>
-
-  {% if latest_page_obj.paginator.num_pages > 1 %}
-  <nav class="latest-pagination" aria-label="Newest posts pagination">
-    {% if latest_page_obj.has_previous %}
-    <a class="btn btn--ghost btn--sm" href="?latest_page={{ latest_page_obj.previous_page_number }}#latest-posts">← Newer posts</a>
-    {% else %}
-    <span></span>
-    {% endif %}
-    <span class="latest-pagination__status">Page {{ latest_page_obj.number }} of {{ latest_page_obj.paginator.num_pages }}</span>
-    {% if latest_page_obj.has_next %}
-    <a class="btn btn--ghost btn--sm" href="?latest_page={{ latest_page_obj.next_page_number }}#latest-posts">Older posts →</a>
-    {% else %}
-    <span></span>
-    {% endif %}
-  </nav>
-  {% endif %}
-  {% endif %}
 </section>
+
+{% include "includes/home_promotions.html" %}
 
 <!-- ================= CTA ================= -->
 <section class="container" style="padding-bottom:10px">

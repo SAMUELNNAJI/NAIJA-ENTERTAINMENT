@@ -133,4 +133,5 @@
 
   {% if related %}<section class="mad-related"><div class="mad-related__head"><div><span class="mad-eyebrow">Continue exploring</span><h2>More to make you move.</h2></div><span class="mad-related__spark">✦ Fresh perspective, same ambition.</span></div><div class="mad-related__grid">{% for p in related %}<a href="{% url 'blog_detail' p.slug %}" class="mad-related__card">{% if p.image_url %}<img src="{% if p.is_external_image %}{{ p.image_url }}{% else %}{% static p.image_url %}{% endif %}" alt="" loading="lazy">{% else %}<span class="mad-related__fallback" aria-hidden="true">✦</span>{% endif %}<span class="mad-related__shade"></span><div class="mad-related__content"><span>{{ p.get_category_display }}</span><strong>{{ p.title|truncatechars:82 }}</strong><i>Read story <b>→</b></i></div></a>{% endfor %}</div></section>{% endif %}
 </div>
+{% include "includes/creator_promo.html" %}
 {% endblock %}

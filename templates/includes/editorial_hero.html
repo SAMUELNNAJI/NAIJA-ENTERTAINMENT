@@ -1,0 +1,55 @@
+{% load static %}
+<section class="editorial-hero" data-editorial-hero aria-label="Featured stories">
+  {% for slide in hero_slides %}
+  <article class="editorial-hero__slide"
+           data-hero-slide
+           {% if not forloop.first %}hidden{% endif %}>
+    <img class="editorial-hero__image"
+         src="{% if slide.is_external_image %}{{ slide.image }}{% else %}{% static slide.image %}{% endif %}"
+         alt=""
+         {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+         decoding="async">
+    <div class="editorial-hero__shade" aria-hidden="true"></div>
+    <div class="editorial-hero__content">
+      <div class="editorial-hero__copy">
+        <p class="editorial-hero__meta">
+          <span>{{ slide.badge|default:"Featured" }} · {{ slide.tag }}</span>
+          {% if slide.date %}<time datetime="{{ slide.iso }}">{{ slide.date }}</time>{% endif %}
+          {% if slide.time %}<span>{{ slide.time }} min read</span>{% endif %}
+        </p>
+        <h1>{{ slide.title }}</h1>
+        {% if slide.excerpt %}
+        <p class="editorial-hero__excerpt">{{ slide.excerpt }}</p>
+        {% endif %}
+        <a class="editorial-hero__link" href="{{ slide.url }}">
+          Read full story
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+
+  {% if hero_slides|length > 1 %}
+  <div class="editorial-hero__controls">
+    <div class="editorial-hero__dots" role="group" aria-label="Choose a featured story">
+      {% for slide in hero_slides %}
+      <button class="editorial-hero__dot{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              data-hero-dot="{{ forloop.counter0 }}"
+              aria-label="Show story {{ forloop.counter }}: {{ slide.title }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>
+      {% endfor %}
+    </div>
+    <div class="editorial-hero__navigation">
+      <span class="editorial-hero__count" data-hero-count aria-live="polite">1 / {{ hero_slides|length }}</span>
+      <button class="editorial-hero__arrow" type="button" data-hero-previous aria-label="Previous featured story">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+      </button>
+      <button class="editorial-hero__arrow" type="button" data-hero-next aria-label="Next featured story">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+  {% endif %}
+</section>

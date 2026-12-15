@@ -571,6 +571,76 @@
   }
 
   /* ---------------------------------------------------------
+     Editorial story hero
+     --------------------------------------------------------- */
+  $$('[data-editorial-hero]').forEach(function (hero) {
+    var slides = $$('[data-hero-slide]', hero);
+    var dots = $$('[data-hero-dot]', hero);
+    var count = $('[data-hero-count]', hero);
+    var previous = $('[data-hero-previous]', hero);
+    var next = $('[data-hero-next]', hero);
+    if (slides.length < 2) return;
+    hero.classList.add('is-enhanced');
+
+    var current = 0;
+    var timer = null;
+    var reducedMotion = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function show(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach(function (slide, i) {
+        slide.hidden = i !== current;
+      });
+      dots.forEach(function (dot, i) {
+        var active = i === current;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (count) count.textContent = (current + 1) + ' / ' + slides.length;
+    }
+
+    function stop() {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    }
+
+    function start() {
+      stop();
+      if (!reducedMotion && !document.hidden) {
+        timer = window.setInterval(function () { show(current + 1); }, 7000);
+      }
+    }
+
+    if (previous) previous.addEventListener('click', function () {
+      show(current - 1);
+      start();
+    });
+    if (next) next.addEventListener('click', function () {
+      show(current + 1);
+      start();
+    });
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        show(parseInt(dot.getAttribute('data-hero-dot'), 10));
+        start();
+      });
+    });
+
+    hero.addEventListener('mouseenter', stop);
+    hero.addEventListener('mouseleave', start);
+    hero.addEventListener('focusin', stop);
+    hero.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    show(0);
+    start();
+  });
+
+  /* ---------------------------------------------------------
      Category cards — mad coverflow carousel
      Progressively enhances the static .cat-cards grid inside any
      [data-carousel] section into a 3D, draggable, auto-rotating
@@ -865,88 +935,239 @@
 
   /* ---------------------------------------------------------
      Sponsor Ad Modal
+     — Pulls ALL active sponsored ads from DB via Django context
+     — Opens 1.8s after page load
+     — Rotates every 15 seconds with animated progress bar
+     — CSS opacity/transform crossfade (no display toggling)
      --------------------------------------------------------- */
   (function () {
     var modal = document.getElementById('spModal');
     if (!modal) return;
 
-    var items    = $$('[data-sponsor-item]', modal);
-    var dots     = $$('[data-sp-dot]', modal);
-    var total    = items.length;
-    var current  = 0;
+    var items       = $$('[data-sponsor-item]', modal);
+    var dots        = $$('[data-sp-dot]', modal);
+    var progressBar = document.getElementById('spProgressBar');
+    var counterEl   = document.getElementById('spCurrentNum');
+    var total       = items.length;
+    var current     = 0;
     var rotateTimer = null;
-    var ROTATE_MS   = 4500;
-    var reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var progTimer   = null;
+    var ROTATE_MS   = 15 * 1000; /* 15 seconds per ad */
+    var reduced     = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* --- open / close --- */
+    /* ---- open ---- */
     function openModal() {
       modal.removeAttribute('hidden');
       requestAnimationFrame(function () {
-        modal.classList.add('is-open');
+        requestAnimationFrame(function () {
+          modal.classList.add('is-open');
+        });
       });
       document.body.classList.add('sp-modal-open');
       modal.focus();
-      if (total > 1 && !reduced) startRotation();
+      if (total > 1) {
+        startRotation();
+        startProgress();
+      }
     }
 
+    /* ---- close ---- */
     function closeModal() {
       modal.classList.remove('is-open');
       stopRotation();
+      stopProgress();
       modal.addEventListener('transitionend', function handler() {
         modal.setAttribute('hidden', '');
         document.body.classList.remove('sp-modal-open');
         modal.removeEventListener('transitionend', handler);
-      });
+      }, { once: true });
     }
 
-    /* --- show modal 1.8 s after page load --- */
+    /* ---- open 1.8s after load ---- */
     window.addEventListener('load', function () {
       setTimeout(openModal, 1800);
-    });
+    }, { once: true });
 
-    /* --- close triggers --- */
+    /* ---- close triggers ---- */
     modal.addEventListener('click', function (e) {
       if (e.target.closest('[data-sp-close]')) closeModal();
     });
-
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
     });
 
-    /* --- slide rotation --- */
+    /* ---- go to slide N ---- */
     function goTo(index) {
+      if (total < 2) return;
+      var next = ((index % total) + total) % total;
+      if (next === current) return;
+
+      /* outgoing */
       items[current].classList.remove('is-current');
+      items[current].classList.add('is-leaving');
       if (dots[current]) dots[current].classList.remove('is-active');
 
-      current = ((index % total) + total) % total;
+      var leaving = items[current];
+      setTimeout(function () { leaving.classList.remove('is-leaving'); }, 540);
 
+      /* incoming */
+      current = next;
       items[current].classList.add('is-current');
       if (dots[current]) dots[current].classList.add('is-active');
+
+      /* update counter */
+      if (counterEl) counterEl.textContent = current + 1;
     }
 
+    /* ---- progress bar ---- */
+    function startProgress() {
+      stopProgress();
+      if (!progressBar || reduced) return;
+      progressBar.style.transition = 'none';
+      progressBar.style.width = '0%';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          progressBar.style.transition = 'width ' + ROTATE_MS + 'ms linear';
+          progressBar.style.width = '100%';
+        });
+      });
+    }
+
+    function stopProgress() {
+      if (!progressBar) return;
+      progressBar.style.transition = 'none';
+      progressBar.style.width = '0%';
+    }
+
+    /* ---- rotation ---- */
     function startRotation() {
       stopRotation();
-      rotateTimer = setInterval(function () { goTo(current + 1); }, ROTATE_MS);
+      rotateTimer = setInterval(function () {
+        goTo(current + 1);
+        startProgress();
+      }, ROTATE_MS);
     }
-
     function stopRotation() {
       if (rotateTimer) { clearInterval(rotateTimer); rotateTimer = null; }
     }
 
-    /* dot click */
+    /* ---- dot clicks ---- */
     dots.forEach(function (dot) {
       dot.addEventListener('click', function () {
-        var idx = parseInt(dot.getAttribute('data-sp-dot'), 10);
-        goTo(idx);
-        if (!reduced) { stopRotation(); startRotation(); }
+        goTo(parseInt(dot.getAttribute('data-sp-dot'), 10));
+        stopRotation();
+        stopProgress();
+        startRotation();
+        startProgress();
       });
     });
 
-    /* pause rotation on hover / focus */
-    modal.addEventListener('mouseenter', stopRotation);
-    modal.addEventListener('mouseleave', function () { if (total > 1 && !reduced) startRotation(); });
-    modal.addEventListener('focusin',  stopRotation);
-    modal.addEventListener('focusout', function () { if (total > 1 && !reduced) startRotation(); });
+    /* ---- pause on hover / focus ---- */
+    modal.addEventListener('mouseenter', function () {
+      stopRotation(); stopProgress();
+    });
+    modal.addEventListener('mouseleave', function () {
+      if (total > 1) { startRotation(); startProgress(); }
+    });
+    modal.addEventListener('focusin',  function () { stopRotation(); stopProgress(); });
+    modal.addEventListener('focusout', function () {
+      if (total > 1) { startRotation(); startProgress(); }
+    });
+
+    /* ---- pause when tab hidden ---- */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        stopRotation(); stopProgress();
+      } else if (modal.classList.contains('is-open') && total > 1) {
+        startRotation(); startProgress();
+      }
+    });
+
+  })();
+
+  /* ---------------------------------------------------------
+     Yellow Sponsored Card Rotator
+     — Loops all active DB sponsor ads every 15 seconds
+     — Same CSS opacity/visibility crossfade as the modal
+     — Progress bar fills over 15s to show time remaining
+     --------------------------------------------------------- */
+  (function () {
+    var rotator = document.querySelector('[data-rotator]');
+    if (!rotator) return;
+
+    var items   = $$('[data-rotator-item]', rotator);
+    var bar     = $('[data-rotator-bar]', rotator);
+    var total   = items.length;
+    var current = 0;
+    var timer   = null;
+    var ROTATE_MS = parseInt(rotator.getAttribute('data-rotate-ms'), 10) || 15000;
+    var reduced   = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (total < 2) return; /* only one ad — nothing to rotate */
+
+    /* ---- go to slide N ---- */
+    function goTo(index) {
+      var next = ((index % total) + total) % total;
+      if (next === current) return;
+
+      /* outgoing */
+      var leaving = items[current];
+      leaving.classList.remove('is-current');
+      leaving.classList.add('is-leaving');
+      setTimeout(function () { leaving.classList.remove('is-leaving'); }, 540);
+
+      /* incoming */
+      current = next;
+      items[current].classList.add('is-current');
+    }
+
+    /* ---- progress bar ---- */
+    function startBar() {
+      if (!bar || reduced) return;
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          bar.style.transition = 'width ' + ROTATE_MS + 'ms linear';
+          bar.style.width = '100%';
+        });
+      });
+    }
+
+    function resetBar() {
+      if (!bar) return;
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+    }
+
+    /* ---- rotation ---- */
+    function start() {
+      stop();
+      timer = setInterval(function () {
+        goTo(current + 1);
+        resetBar();
+        startBar();
+      }, ROTATE_MS);
+      startBar();
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    /* pause on hover, resume on leave */
+    rotator.addEventListener('mouseenter', function () { stop(); resetBar(); });
+    rotator.addEventListener('mouseleave', function () { start(); });
+
+    /* pause when tab hidden */
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stop(); resetBar(); }
+      else { start(); }
+    });
+
+    /* kick off */
+    start();
+
   })();
 
 })();

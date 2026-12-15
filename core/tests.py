@@ -14,8 +14,119 @@ from .models import (
     PayoutAccount,
     PayoutRequest,
     Post,
+    SponsorAd,
     estimate_view_earnings,
 )
+
+
+class EditorialHeroTests(TestCase):
+    def setUp(self):
+        published_at = timezone.now()
+        stories = [
+            ("Featured finance story", "finance", True),
+            ("More finance news", "finance", False),
+            ("Business story", "business", False),
+            ("Crypto story", "crypto", False),
+            ("Founder story", "entrepreneur", False),
+        ]
+        self.posts = [
+            Post.objects.create(
+                title=title,
+                category=category,
+                body="Useful information for readers.",
+                excerpt=f"Details about {title.lower()}.",
+                status="published",
+                is_featured=is_featured,
+                published_at=published_at - timedelta(minutes=index),
+            )
+            for index, (title, category, is_featured) in enumerate(stories)
+        ]
+
+    def test_home_hero_uses_random_published_posts(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        slides = response.context["hero_slides"]
+        self.assertEqual(len(slides), 4)
+        published_titles = {post.title for post in self.posts}
+        self.assertTrue(all(slide["title"] in published_titles for slide in slides))
+        self.assertEqual(len({slide["url"] for slide in slides}), 4)
+        self.assertEqual(len(response.context["latest_posts"]), 4)
+        roundups = response.context["market_roundups"]
+        self.assertTrue(all(post["category"] == "finance" for post in roundups))
+        self.assertContains(response, "Other Stories")
+        self.assertContains(response, "Market Roundups")
+        self.assertContains(response, "Partner with TNE")
+        self.assertContains(response, "Become a creator with The Nigerian Entrepreneur")
+        self.assertContains(response, 'data-editorial-hero')
+        self.assertContains(response, "Sample market data")
+        self.assertNotContains(response, "ad-slot--above")
+
+    def test_category_hero_only_uses_stories_from_that_category(self):
+        response = self.client.get(reverse("category", args=["finance"]))
+
+        self.assertEqual(response.status_code, 200)
+        slides = response.context["hero_slides"]
+        self.assertEqual(len(slides), 2)
+        self.assertTrue(all(slide["category"] == "finance" for slide in slides))
+        self.assertContains(response, "Featured finance story")
+
+    def test_home_sponsor_promotion_uses_active_campaign_details(self):
+        SponsorAd.objects.create(
+            title="Partner Campaign",
+            image_url="img/photos/team.jpg",
+            redirect_url="https://partner.example/",
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertContains(response, "Partner Campaign")
+        self.assertContains(response, "rel=\"sponsored noopener noreferrer\"")
+        self.assertContains(response, "Visit website")
+        self.assertContains(response, 'id="spModal"')
+        self.assertContains(response, "data-sponsor-item")
+        self.assertContains(response, 'class="sp-modal__content"')
+
+    def test_sponsor_card_appears_once_on_public_pages_and_article_details(self):
+        SponsorAd.objects.create(
+            title="Sitewide Campaign",
+            image_url="img/photos/team.jpg",
+            redirect_url="https://partner.example/",
+        )
+        responses = [
+            self.client.get(reverse("home")),
+            self.client.get(reverse("category", args=["finance"])),
+            self.client.get(reverse("page", args=["about"])),
+            self.client.get(self.posts[0].get_absolute_url()),
+        ]
+
+        for response in responses:
+            with self.subTest(path=response.request["PATH_INFO"]):
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "Sitewide Campaign")
+                self.assertEqual(response.content.count(b'class="site-sponsor"'), 1)
+
+    def test_article_detail_renders_with_the_article_shell(self):
+        response = self.client.get(self.posts[0].get_absolute_url())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="mad-body mad-article-shell"')
+        self.assertContains(response, self.posts[0].title)
+        self.assertContains(response, 'class="creator-promo"')
+        self.assertContains(response, "Become a creator with The Nigerian Entrepreneur")
+
+    def test_hero_fallbacks_render_without_published_stories(self):
+        Post.objects.all().delete()
+
+        home_response = self.client.get(reverse("home"))
+        category_response = self.client.get(reverse("category", args=["finance"]))
+
+        self.assertEqual(home_response.context["hero_slides"][0]["title"],
+                         "Real Business Insights. Greater Opportunities.")
+        self.assertEqual(
+            category_response.context["hero_slides"][0]["title"],
+            "How to Build a Solid Investment Portfolio in Nigeria",
+        )
 
 
 class ViewEarningsTests(SimpleTestCase):

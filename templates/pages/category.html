@@ -7,10 +7,10 @@
 
 {% block og_title %}{{ category.meta_title }}{% endblock %}
 {% block og_description %}{{ category.meta_description }}{% endblock %}
-{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static category.image %}{% endblock %}
+{% block og_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
 {% block twitter_title %}{{ category.meta_title }}{% endblock %}
 {% block twitter_description %}{{ category.meta_description }}{% endblock %}
-{% block twitter_image %}{{ request.scheme }}://{{ request.get_host }}{% static category.image %}{% endblock %}
+{% block twitter_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
 
 {% block schema_json %}
 <script type="application/ld+json">
@@ -42,22 +42,8 @@
 {% endblock %}
 
 {% block content %}
-<section class="page-hero {{ category.theme }}">
-  <div class="hero-scene"><img src="{% static category.image %}" alt="{{ category.image_alt }}"></div>
-  <div class="container page-hero__body">
-    <nav class="crumbs"><a href="{% url 'home' %}">Home</a><span>›</span>{{ category.crumb }}</nav>
-    <h1>{{ category.heading }}</h1>
-    <p>{{ category.blurb }}</p>
-    {% if category.hero_actions %}
-    <div class="page-hero__actions">
-      {% for action in category.hero_actions %}
-      <a class="btn {{ action.class }}" href="{{ action.url }}">{{ action.label }}</a>
-      {% endfor %}
-    </div>
-    {% endif %}
-  </div>
-</section>
-
+{% include "includes/editorial_hero.html" %}
+{% include "includes/market_ticker.html" %}
 
 <div class="container" data-filter-scope>
   <div class="filters">

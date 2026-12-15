@@ -91,6 +91,7 @@ TEMPLATES = [
                 "core.context_processors.active_sponsor_ads",
                 "core.context_processors.show_ads",
                 "core.context_processors.show_ads",
+                "core.context_processors.market_tools",
             ],
             "builtins": ["core.templatetags.tne_tags"],
         },

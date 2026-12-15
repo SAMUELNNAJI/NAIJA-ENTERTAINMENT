@@ -78,6 +78,7 @@ def _post_cards(request, posts):
                 "date": post.published_at.strftime("%b %d, %Y") if post.published_at else "",
                 "time": max(1, len(post.body.split()) // 200),
                 "badge": "Featured" if post.is_featured else "Latest",
+                "is_featured": post.is_featured,
                 "blurb": post.excerpt,
                 "excerpt": post.excerpt,
                 "is_external_image": post.is_external_image,
@@ -87,9 +88,87 @@ def _post_cards(request, posts):
     return cards
 
 
+def _hero_slides(request, posts, limit=4, *, randomize=False):
+    """Build category-balanced featured slides or random slides from a queryset."""
+    if randomize:
+        random_posts = (
+            posts.select_related("author", "author__creator")
+            .order_by("?")[:limit]
+        )
+        return _post_cards(request, random_posts)
+
+    featured = list(
+        posts.filter(is_featured=True)
+        .select_related("author", "author__creator")
+        .order_by("-published_at", "-pk")[: limit * 4]
+    )
+    latest = list(
+        posts.select_related("author", "author__creator")
+        .order_by("-published_at", "-pk")[: limit * 4]
+    )
+
+    candidates = []
+    seen_ids = set()
+    for post in featured + latest:
+        if post.pk not in seen_ids:
+            candidates.append(post)
+            seen_ids.add(post.pk)
+
+    selected = []
+    seen_categories = set()
+    for post in candidates:
+        if post.is_featured and post.category not in seen_categories:
+            selected.append(post)
+            seen_categories.add(post.category)
+            if len(selected) == limit:
+                break
+
+    if len(selected) < limit:
+        selected_ids = {item.pk for item in selected}
+        for post in latest:
+            if post.pk not in selected_ids and post.category not in seen_categories:
+                selected.append(post)
+                selected_ids.add(post.pk)
+                seen_categories.add(post.category)
+                if len(selected) == limit:
+                    break
+
+    if len(selected) < limit:
+        selected.extend(
+            post for post in candidates
+            if post.pk not in selected_ids
+        )
+        selected = selected[:limit]
+
+    return _post_cards(request, selected)
+
+
 def home(request):
     ordered = Post.published().order_by("-published_at", "-pk")
-    latest_page_obj = Paginator(ordered, 20).get_page(request.GET.get("latest_page"))
+    latest_story_posts = list(ordered[:4])
+    market_roundup_posts = list(
+        Post.published()
+        .filter(category="finance")
+        .select_related("author", "author__creator")
+        .order_by("-published_at", "-pk")[:4]
+    )
+    hero_slides = _hero_slides(request, ordered, randomize=True)
+    if not hero_slides:
+        hero_slides = [{
+            "title": "Real Business Insights. Greater Opportunities.",
+            "excerpt": (
+                "Practical tips, trusted news and valuable resources to help "
+                "Nigerian entrepreneurs start, scale and succeed."
+            ),
+            "tag": "Welcome",
+            "date": "",
+            "time": 0,
+            "image": "img/photos/hero-home.jpg",
+            "alt": "Nigerian entrepreneur working in a bright office",
+            "is_external_image": False,
+            "url": reverse("latest_posts"),
+            "is_featured": True,
+        }]
 
     # Each home filter is its own eleven-post database feed: a lead card plus
     # ten supporting cards. New published stories sort to the front.
@@ -127,12 +206,13 @@ def home(request):
         request,
         "pages/home.html",
         {
+            "hero_slides": hero_slides,
             "posts": posts,
             "filter_posts": filter_posts,
             "featured_posts": featured_posts,
             "popular_posts": popular_posts,
-            "latest_posts": _post_cards(request, latest_page_obj.object_list),
-            "latest_page_obj": latest_page_obj,
+            "latest_posts": _post_cards(request, latest_story_posts),
+            "market_roundups": _post_cards(request, market_roundup_posts),
         },
     )
 
@@ -186,8 +266,24 @@ def category(request, slug):
 
     category = _resolve_category(category_data)
     category["slug"] = slug
+    hero_slides = _hero_slides(request, posts)
+    if not hero_slides:
+        fallback_slide = dict(category["feature"])
+        fallback_slide.update(
+            {
+                "tag": category["crumb"],
+                "category": slug,
+                "image": category["feature"]["image"],
+                "alt": category["feature"]["alt"],
+                "excerpt": category["feature"]["blurb"],
+                "is_external_image": False,
+                "is_featured": True,
+            }
+        )
+        hero_slides = [fallback_slide]
     ctx = {
         "category": category,
+        "hero_slides": hero_slides,
         "nav_active": category_data["nav_active"],
         "db_posts": db_posts,
         "active_filter": active_filter,
@@ -264,6 +360,20 @@ def article(request, slug):
     except KeyError:
         raise Http404(f"Unknown article: {slug}")
     return render(request, template)
+
+
+def market_briefs(request):
+    """Daily market reviews — a dedicated destination for readers who come back
+    specifically for the market briefs we publish on the site and socials."""
+    posts = Post.published().filter(category="finance").order_by("-published_at")
+    return render(
+        request,
+        "pages/market_briefs.html",
+        {
+            "posts": _post_cards(request, posts[:12]),
+            "nav_active": "briefs",
+        },
+    )
 
 
 def search(request):

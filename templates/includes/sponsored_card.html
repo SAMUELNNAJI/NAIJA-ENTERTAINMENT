@@ -1,0 +1,80 @@
+{% load static %}
+<section class="site-sponsored-area" aria-label="Sponsored message">
+  <div class="site-sponsored-area__inner">
+
+    {% if sponsor_ads %}
+    {# ── Rotating sponsor card — all active DB ads cycle every 15s ── #}
+    <div class="site-sponsor-rotator" id="sponsorCard"
+         data-rotator
+         data-rotate-ms="15000">
+
+      {% for ad in sponsor_ads %}
+      <aside class="site-sponsor{% if forloop.first %} is-current{% endif %}"
+             data-rotator-item>
+
+        {% if ad.image_url %}
+        <div class="site-sponsor__art" aria-hidden="true">
+          <img src="{% if ad.is_external_image %}{{ ad.image_url }}{% else %}{% static ad.image_url %}{% endif %}"
+               alt=""
+               loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+               decoding="async">
+        </div>
+        {% endif %}
+
+        <div class="site-sponsor__content">
+          <div class="site-sponsor__main">
+            <p class="site-sponsor__badge">
+              <span class="site-sponsor__badge-dot" aria-hidden="true"></span>
+              Sponsored
+            </p>
+            <p class="site-sponsor__eyebrow">Partner offer</p>
+            <h2>{{ ad.title }}</h2>
+            <p class="site-sponsor__description">See current information and offerings directly from this advertiser.</p>
+          </div>
+          <div class="site-sponsor__footer">
+            <a class="site-sponsor__action"
+               href="{{ ad.redirect_url }}"
+               target="_blank"
+               rel="sponsored noopener noreferrer">
+              Visit website <span aria-hidden="true">→</span>
+            </a>
+            <small>Sponsored message. Review the advertiser's terms and any applicable risks before participating.</small>
+          </div>
+        </div>
+
+      </aside>
+      {% endfor %}
+
+      {# Progress bar — shows time until next ad #}
+      {% if sponsor_ads|length > 1 %}
+      <div class="site-sponsor__progress" aria-hidden="true">
+        <div class="site-sponsor__progress-bar" data-rotator-bar></div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    {% else %}
+    {# ── House ad — shown when no active sponsor campaigns ── #}
+    <aside class="site-sponsor site-sponsor--house" aria-label="Advertise with us">
+      <div class="site-sponsor__content">
+        <div class="site-sponsor__main">
+          <p class="site-sponsor__badge">
+            <span class="site-sponsor__badge-dot" aria-hidden="true"></span>
+            For brands
+          </p>
+          <p class="site-sponsor__eyebrow">Partner with TNE</p>
+          <h2>Reach Nigeria's next generation of builders.</h2>
+          <p class="site-sponsor__description">Put your brand in front of readers building businesses and growing their financial knowledge.</p>
+        </div>
+        <div class="site-sponsor__footer">
+          <a class="site-sponsor__action" href="{% url 'page' 'contact' %}">
+            Explore partnerships <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+    {% endif %}
+
+  </div>
+</section>

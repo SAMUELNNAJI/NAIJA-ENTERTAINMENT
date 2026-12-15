@@ -1,0 +1,13 @@
+<section class="market-ticker" aria-label="Sample market data">
+  <span class="market-ticker__label">Sample market data</span>
+  <div class="market-ticker__track">
+    <span class="market-ticker__item"><b>USD/NGN</b> ₦{{ usd_ngn_rate|floatformat:2 }}</span>
+    {% for asset in market_ticker_assets %}
+    <span class="market-ticker__item">
+      <b>{% if asset.symbol == "NIBOR-91" %}91D T-BILL{% elif asset.symbol == "BTC" %}BTC/USD{% elif asset.symbol == "ETH" %}ETH/USD{% elif asset.market == "COMMODITY" %}{{ asset.symbol }}{% else %}{{ asset.symbol }}{% endif %}</b>
+      {% if asset.market == "NGX" %}₦{% elif asset.market == "CRYPTO" or asset.market == "COMMODITY" %}${% endif %}{{ asset.price|floatformat:2 }}{% if asset.symbol == "NIBOR-91" %}%{% endif %}
+      <span class="{% if asset.change >= 0 %}is-up{% else %}is-down{% endif %}">{% if asset.change > 0 %}+{% endif %}{{ asset.change|floatformat:1 }}%</span>
+    </span>
+    {% endfor %}
+  </div>
+</section>

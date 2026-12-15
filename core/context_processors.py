@@ -28,3 +28,19 @@ def show_ads(request):
     except Exception:
         url_name = ""
     return {"show_ads": url_name not in NO_AD_URL_NAMES}
+
+
+def market_tools(request):
+    """Cheap, network-free market data for sidebar widgets (fallback rates)."""
+    from .views_tools import FALLBACK_NGN_RATES, CURRENCY_NAMES, _market_assets
+
+    assets = _market_assets()
+    return {
+        "watchlist_assets": assets[:6],
+        "market_ticker_assets": [
+            asset for asset in assets
+            if asset["symbol"] in {"DANGCEM", "NIBOR-91", "BTC", "ETH", "GOLD", "BRENT"}
+        ],
+        "converter_currencies": sorted(CURRENCY_NAMES.items()),
+        "usd_ngn_rate": FALLBACK_NGN_RATES.get("USD", 1450),
+    }

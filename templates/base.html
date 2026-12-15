@@ -160,6 +160,8 @@
 
       <li class="nav__item{% if nav_active == 'crypto' %} is-active{% endif %}"><a href="{% url 'category' 'crypto' %}">Crypto / Web 3.0</a></li>
 
+      <li class="nav__item{% if nav_active == 'briefs' %} is-active{% endif %}"><a href="{% url 'market_briefs' %}">Market Briefs</a></li>
+
       <li class="nav__item has-menu{% if nav_active == 'entrepreneur' %} is-active{% endif %}">
         <button class="nav__trigger" aria-expanded="false">Entrepreneur Corner <i class="caret"></i></button>
         <ul class="dropdown">
@@ -237,72 +239,26 @@
   </div>
 </header>
 
-{% if show_ads and sponsor_ads %}
-<!-- ================= SPONSOR AD MODAL ================= -->
-<div class="sp-modal" id="spModal" role="dialog" aria-modal="true" aria-label="Sponsored advertisement" hidden>
-  <div class="sp-modal__backdrop" data-sp-close></div>
-  <div class="sp-modal__box">
-
-    <!-- glow orbs -->
-    <span class="sp-modal__orb sp-modal__orb--lime"  aria-hidden="true"></span>
-    <span class="sp-modal__orb sp-modal__orb--violet" aria-hidden="true"></span>
-    <span class="sp-modal__orb sp-modal__orb--pink"  aria-hidden="true"></span>
-
-    <!-- top bar -->
-    <div class="sp-modal__topbar">
-      <span class="sp-modal__badge">
-        <i class="sp-modal__badge-dot" aria-hidden="true"></i>
-        Sponsored
-      </span>
-      <button class="sp-modal__close" type="button" data-sp-close aria-label="Close advertisement">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
-    </div>
-
-    <!-- rotating ad slides -->
-    <div class="sp-modal__stage" data-sponsor-rotation aria-live="polite">
-      {% for ad in sponsor_ads %}
-      <a class="sp-modal__item{% if forloop.first %} is-current{% endif %}"
-         href="{{ ad.redirect_url }}"
-         target="_blank"
-         rel="sponsored noopener noreferrer"
-         data-sponsor-item>
-        <img src="{% if ad.is_external_image %}{{ ad.image_url }}{% else %}{% static ad.image_url %}{% endif %}"
-             alt="{{ ad.title }}"
-             data-sponsor-image
-             class="sp-modal__img"
-             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
-             decoding="async">
-        <div class="sp-modal__caption">
-          <span class="sp-modal__title">{{ ad.title }}</span>
-          <span class="sp-modal__cta">
-            Visit site
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </span>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-
-    <!-- dot indicators (only when >1 ad) -->
-    {% if sponsor_ads|length > 1 %}
-    <div class="sp-modal__dots" aria-hidden="true">
-      {% for ad in sponsor_ads %}
-      <button class="sp-modal__dot{% if forloop.first %} is-active{% endif %}" type="button" data-sp-dot="{{ forloop.counter0 }}"></button>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- scan-line decoration -->
-    <div class="sp-modal__scanlines" aria-hidden="true"></div>
-  </div>
-</div>
-{% endif %}
-
-<main id="main">
+<div class="page-grid">
+  <main id="main" class="page-main">
 {% block content %}{% endblock %}
 
-</main>
+  </main>
+
+  <aside id="page-sidebar" class="page-sidebar">
+    {% block sidebar %}{% endblock %}
+  </aside>
+</div>
+
+{% block site_sponsored_card %}
+{% if show_ads and sponsor_ads %}
+{% include "includes/sponsored_card.html" %}
+{% endif %}
+{% endblock %}
+
+{% if show_ads and sponsor_ads %}
+{% include "includes/sponsor_modal.html" %}
+{% endif %}
 
 <footer class="site-footer">
   <div class="container footer__cta">

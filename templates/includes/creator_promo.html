@@ -1,0 +1,23 @@
+{% load static %}
+<section class="creator-promo" aria-labelledby="creator-promo-title">
+  <div class="creator-promo__inner">
+    <div class="creator-promo__copy">
+      <p class="creator-promo__eyebrow">Write with us · Community</p>
+      <h2 id="creator-promo-title">Become a creator with The Nigerian Entrepreneur</h2>
+      <p>Share a practical founder lesson, market insight, or wealth-building idea with a community of Nigerian builders.</p>
+      <ul>
+        <li>Editorial guidance to help shape your story</li>
+        <li>A creator profile and access to publishing tools</li>
+      </ul>
+      <div class="creator-promo__actions">
+        <a class="creator-promo__primary" href="{% url 'signup' %}">Start writing <span aria-hidden="true">↗</span></a>
+        <a class="creator-promo__secondary" href="{% url 'page' 'contact' %}">Ask about contributing</a>
+      </div>
+    </div>
+    <img class="creator-promo__image"
+         src="{% static 'img/scene-team.svg' %}"
+         alt=""
+         loading="lazy"
+         decoding="async">
+  </div>
+</section>

@@ -1,0 +1,110 @@
+{% load static %}
+{% if sponsor_ads %}
+<div id="spModal"
+     class="sp-modal"
+     role="dialog"
+     aria-modal="true"
+     aria-label="Sponsored offers"
+     tabindex="-1"
+     data-sp-total="{{ sponsor_ads|length }}"
+     hidden>
+
+  <div class="sp-modal__backdrop" data-sp-close aria-hidden="true"></div>
+
+  <div class="sp-modal__box">
+
+    <span class="sp-modal__orb sp-modal__orb--lime"   aria-hidden="true"></span>
+    <span class="sp-modal__orb sp-modal__orb--violet" aria-hidden="true"></span>
+    <span class="sp-modal__orb sp-modal__orb--pink"   aria-hidden="true"></span>
+    <span class="sp-modal__scanlines"                 aria-hidden="true"></span>
+    <span class="sp-modal__grid"                      aria-hidden="true"></span>
+
+    <!-- TOP BAR -->
+    <div class="sp-modal__topbar">
+      <div class="sp-modal__badge">
+        <span class="sp-modal__badge-dot" aria-hidden="true"></span>
+        <span>Sponsored</span>
+      </div>
+
+      {% if sponsor_ads|length > 1 %}
+      <div class="sp-modal__counter" aria-live="polite">
+        <span id="spCurrentNum">1</span> / {{ sponsor_ads|length }}
+      </div>
+      {% endif %}
+
+      <button class="sp-modal__close" type="button" data-sp-close aria-label="Close advertisement">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- PROGRESS BAR (only when multiple ads) -->
+    {% if sponsor_ads|length > 1 %}
+    <div class="sp-modal__progress" aria-hidden="true">
+      <div class="sp-modal__progress-bar" id="spProgressBar"></div>
+    </div>
+    {% endif %}
+
+    <!-- AD STAGE — all ads from DB -->
+    <div class="sp-modal__stage">
+      {% for ad in sponsor_ads %}
+      <a class="sp-modal__item{% if forloop.first %} is-current{% endif %}"
+         data-sponsor-item
+         href="{{ ad.redirect_url }}"
+         target="_blank"
+         rel="sponsored noopener noreferrer">
+
+        <div class="sp-modal__media">
+          <img class="sp-modal__img"
+               src="{% if ad.is_external_image %}{{ ad.image_url }}{% else %}{% static ad.image_url %}{% endif %}"
+               alt="{{ ad.title }}"
+               loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+               decoding="async">
+          <span class="sp-modal__media-shine" aria-hidden="true"></span>
+        </div>
+
+        <div class="sp-modal__content">
+          <div class="sp-modal__content-top">
+            <span class="sp-modal__eyebrow">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+              Partner Offer
+            </span>
+            <h3 class="sp-modal__title">{{ ad.title }}</h3>
+            <p class="sp-modal__desc">See current information and offerings directly from this advertiser.</p>
+          </div>
+          <div class="sp-modal__content-bottom">
+            <span class="sp-modal__cta-btn">
+              Visit website
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </span>
+            <span class="sp-modal__disclaimer">Sponsored · Review advertiser's terms before participating</span>
+          </div>
+        </div>
+
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- DOTS -->
+    {% if sponsor_ads|length > 1 %}
+    <div class="sp-modal__dots" role="group" aria-label="Sponsored offers">
+      {% for ad in sponsor_ads %}
+      <button class="sp-modal__dot{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              data-sp-dot="{{ forloop.counter0 }}"
+              aria-label="Show offer {{ forloop.counter }}"></button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}

@@ -146,6 +146,8 @@ urlpatterns = [
     path("tools/currency/rates/", views_tools.currency_rates, name="currency_rates"),
     path("markets/", views_tools.markets, name="markets"),
     path("markets/snapshot/", views_tools.market_snapshot, name="market_snapshot"),
+    # dedicated market briefs section (daily market reviews)
+    path("market-briefs/", views.market_briefs, name="market_briefs"),
     # category archives: /finance/, /business/, /crypto/, ...
     re_path(r"^category/(?P<slug>[\w-]+)/$", views.category, name="category"),
     re_path(r"^category/(?P<slug>[\w-]+)/more/$", views.category_load_more, name="category_load_more"),

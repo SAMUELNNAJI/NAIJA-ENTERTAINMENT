@@ -1,0 +1,23 @@
+{% load static %}
+<section class="widget reveal widget-market-watch">
+  <div class="widget__head">
+    <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"9\"></line><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"13\"></line><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"2\"></line></svg>
+    Market Watch
+    <a href=\"{% url 'markets' %}\" class=\"widget__more\">Full board →</a>
+  </div>
+  <div class=\"widget__body\">
+    <table class=\"market-watch-table\">
+      <thead><tr><th>Instrument</th><th>Price</th><th>Today</th></tr></thead>
+      <tbody>
+        {% for a in watchlist_assets %}
+        <tr data-symbol=\"{{ a.symbol }}\">
+          <td><b>{{ a.symbol }}</b><small>{{ a.name }} ({{ a.market }})</small></td>
+          <td class=\"market-price\">{{ a.price|floatformat:2 }}</td>
+          <td><span class=\"change {% if a.change >= 0 %}up{% else %}down{% endif %}\">{% if a.change >= 0 %}+{% endif %}{{ a.change }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class=\"widget-note\">Prices shown are the latest available rates. Open the <a href=\"{% url 'markets' %}\">markets board</a> for live crypto quotes and the full watchlist.</p>
+  </div>
+</section>

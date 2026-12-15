@@ -1,0 +1,69 @@
+{% load static %}
+<section class="widget reveal widget-currency-converter">
+  <div class="widget__head">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="9"></line><line x1="12" y1="20" x2="12" y2="13"></line><line x1="6" y1="20" x2="6" y2="2"></line></svg>
+    Currency Converter
+    <a href="{% url 'currency_converter' %}" class="widget__more">Full tool →</a>
+  </div>
+  <div class="widget__body">
+    <form class="converter-widget-form" data-rates-url="{% url 'currency_rates' %}" novalidate>
+      <div class="converter-widget__row">
+        <label class="converter-widget__label">Amount</label>
+        <input type="number" name="amount" value="100" min="0" step="any" class="converter-widget__input" aria-label="Amount">
+      </div>
+      <div class="converter-widget__row converter-widget__pair">
+        <select name="from" class="converter-widget__input" aria-label="From">
+          {% for code, name in converter_currencies %}<option value="{{ code }}">{{ code }}</option>{% endfor %}
+        </select>
+        <button type="button" class="converter-widget__swap" aria-label="Swap currencies">⇄</button>
+        <select name="to" class="converter-widget__input" aria-label="To">
+          {% for code, name in converter_currencies %}<option value="{{ code }}"{% if code == 'NGN' %} selected{% endif %}>{{ code }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn btn--primary btn--block converter-widget__cta" type="submit">Convert</button>
+      <p class="converter-widget__result">1 USD = ₦{{ usd_ngn_rate|floatformat:0 }}</p>
+    </form>
+  </div>
+  <script>
+    (function () {
+      var form = document.querySelector('.widget-currency-converter .converter-widget-form');
+      if (!form) return;
+      var result = form.querySelector('.converter-widget__result');
+      var ratesUrl = form.dataset.ratesUrl;
+      var rates = {};
+      function number(value, digits) {
+        return new Intl.NumberFormat('en-NG', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+      }
+      function convert() {
+        var amount = Math.max(0, Number(form.querySelector('[name=amount]').value) || 0);
+        var from = form.querySelector('[name=from]').value;
+        var to = form.querySelector('[name=to]').value;
+        var rate = rates[from] && rates[to] ? rates[from] / rates[to] : 0;
+        var output = amount * rate;
+        if (rate) {
+          result.textContent = number(amount, 2) + ' ' + from + ' = ' + number(output, 2) + ' ' + to;
+        } else {
+          result.textContent = 'Rate unavailable';
+        }
+      }
+      async function refresh() {
+        try {
+          var resp = await fetch(ratesUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+          if (!resp.ok) throw new Error('Rate request failed');
+          var data = await resp.json();
+          rates = data.rates || rates;
+          convert();
+        } catch (_) { convert(); }
+      }
+      form.addEventListener('submit', function (e) { e.preventDefault(); convert(); });
+      form.querySelectorAll('input, select').forEach(function (el) { el.addEventListener('input', convert); });
+      form.querySelector('.converter-widget__swap').addEventListener('click', function () {
+        var from = form.querySelector('[name=from]');
+        var to = form.querySelector('[name=to]');
+        var tmp = from.value; from.value = to.value; to.value = tmp;
+        convert();
+      });
+      refresh();
+    })();
+  </script>
+</section>

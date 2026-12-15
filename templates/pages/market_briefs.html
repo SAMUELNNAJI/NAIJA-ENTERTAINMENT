@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Market Briefs — Daily Market Reviews — TNE{% endblock %}
+{% block meta_description %}Daily market briefs and market reviews from The Nigerian Entrepreneur — NGX stocks, crypto, forex and commodities for Nigerian investors.{% endblock %}
+{% block page_id %}briefs{% endblock %}
+
+{% block og_type %}website{% endblock %}
+{% block og_title %}Market Briefs — Daily Market Reviews{% endblock %}
+{% block og_description %}Daily market briefs and market reviews from The Nigerian Entrepreneur.{% endblock %}
+
+{% block content %}
+<!-- ================= HERO ================= -->
+<section class="page-hero t-finance">
+  <div class="hero-scene hero-scene--cover"><img src="{% static 'img/photos/coins.jpg' %}" alt="Market data and charts"></div>
+  <div class="container page-hero__body">
+    <nav class="crumbs"><a href="{% url 'home' %}">Home</a><span>›</span>Market Briefs</nav>
+    <span class="badge-live">Published daily</span>
+    <h1>Market Briefs</h1>
+    <p>Daily market reviews covering the NGX, crypto, forex and commodities — the numbers Nigerian entrepreneurs and investors need to start the day informed.</p>
+    <div class="page-hero__actions">
+      <a class="btn btn--outline-light" href="{% url 'markets' %}">Markets Watch <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn--outline-light" href="{% url 'currency_converter' %}">Currency Converter <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARKET BRIEFS ================= -->
+<div class="container section" data-filter-scope>
+  <div class="headline-row">
+    <h2 class="section__title">Latest market briefs</h2>
+    <a class="btn btn--ghost btn--sm" href="{% url 'category' 'finance' %}?filter=investing">All finance stories</a>
+  </div>
+
+  {% if posts %}
+  <div class="cat-grid">
+    {% for article in posts %}
+    {% with feature=forloop.first %}
+    <article class="mini-card reveal{% if feature %} feature-card--spotlight{% endif %}" data-tags="{{ article.filter_tag|default:article.tags }}">
+      <a href="{{ article.url }}">
+        <div class="media">
+          <img src="{% if article.is_external_image %}{{ article.image }}{% else %}{% static article.image %}{% endif %}" alt="{{ article.alt }}">
+          {% if feature %}<span class="media__tag">Featured</span>{% endif %}
+        </div>
+        <div>
+          <span class="tagline tag-green">{{ article.tag }}</span>
+          <h4><a href="{{ article.url }}">{{ article.title }}</a></h4>
+          <div class="mini-card__meta"><time datetime="{{ article.iso }}">{{ article.date }}</time><span class="dot">•</span><span>{{ article.time }} min read</span></div>
+        </div>
+      </a>
+    </article>
+    {% endwith %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p style="text-align:center;color:var(--muted);font-size:14.5px;padding:40px 0">No market briefs published yet — check back soon.</p>
+  {% endif %}
+</div>
+{% endblock %}
