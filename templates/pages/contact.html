@@ -19,7 +19,8 @@
   <section class="panel reveal">
     <div class="panel__head">Send Us a Message</div>
     <div class="panel__body">
-      <form data-contact novalidate>
+      <form data-contact action="{% url 'contact_submit' %}" method="post" novalidate>
+        {% csrf_token %}
         <div class="form-grid">
           <div class="field">
             <label for="fullName">Full Name *</label>
@@ -30,11 +31,15 @@
             <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
           </div>
           <div class="field field--full">
+            <label for="whatsapp">WhatsApp Number *</label>
+            <input type="tel" id="whatsapp" name="whatsapp" placeholder="+234 800 000 0000" autocomplete="tel" inputmode="tel" required>
+          </div>
+          <div class="field field--full">
             <label for="subject">Subject *</label>
             <select id="subject" name="subject" required>
               <option value="">Choose a topic</option>
               <option>General enquiry</option>
-              <option>Advertising &amp; partnerships</option>
+              <option value="advertising"{% if request.GET.subject == 'advertising' %} selected{% endif %}>Advertising &amp; partnerships</option>
               <option>Affiliate programme</option>
               <option>Editorial / guest post</option>
               <option>Technical support</option>
@@ -42,7 +47,7 @@
           </div>
           <div class="field field--full">
             <label for="message">Your Message *</label>
-            <textarea id="message" name="message" placeholder="Tell us how we can help…" required></textarea>
+            <textarea id="message" name="message" placeholder="Tell us how we can help…" required>{% if request.GET.message %}{{ request.GET.message }}{% endif %}</textarea>
           </div>
           <div class="field field--full">
             <label class="check"><input type="checkbox" name="agree" required> <span>I agree to the <a href="{% url 'page' 'privacy-policy' %}" style="color:var(--green-700);font-weight:700">privacy policy</a> and consent to being contacted about my enquiry.</span></label>

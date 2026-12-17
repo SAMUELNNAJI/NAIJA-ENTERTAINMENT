@@ -117,6 +117,19 @@ def _apply_ad_cover_upload(sponsor, upload):
     )
 
 
+def _apply_ad_video_upload(sponsor, upload):
+    if not upload:
+        return
+    ext = upload.name.rsplit(".", 1)[-1].lower()
+    name = f"sponsors/{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:8]}.{ext}"
+    if sponsor.video_url.startswith(settings.MEDIA_URL):
+        try:
+            default_storage.delete(sponsor.video_url[len(settings.MEDIA_URL):])
+        except FileNotFoundError:
+            pass
+    sponsor.video_url = settings.MEDIA_URL + default_storage.save(name, upload)
+
+
 def _is_creator_mode(request):
     """Check if the user has chosen creator mode in their session."""
     view_param = request.GET.get("view")
@@ -550,6 +563,7 @@ def admin_panel_sponsors(request):
     if request.method == "POST" and form.is_valid():
         ad = form.save(commit=False)
         _apply_ad_cover_upload(ad, form.cleaned_data.get("cover_upload"))
+        _apply_ad_video_upload(ad, form.cleaned_data.get("video_upload"))
         ad.save()
         messages.success(request, "Sponsor banner saved and is now available for rotation.")
         return redirect(f"{reverse('admin_panel_sponsors')}?created={ad.pk}")
@@ -577,6 +591,7 @@ def admin_panel_sponsor_edit(request, pk):
     if request.method == "POST" and form.is_valid():
         ad = form.save(commit=False)
         _apply_ad_cover_upload(ad, form.cleaned_data.get("cover_upload"))
+        _apply_ad_video_upload(ad, form.cleaned_data.get("video_upload"))
         ad.save()
         messages.success(request, "Sponsor banner updated.")
         return redirect("admin_panel_sponsors")

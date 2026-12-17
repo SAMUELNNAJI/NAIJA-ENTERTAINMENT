@@ -80,6 +80,7 @@ urlpatterns = [
         ),
     ),
     path("subscribe/", views.subscribe, name="subscribe"),
+    path("contact/submit/", views.contact_submit, name="contact_submit"),
     path("subscribe/confirm/<uuid:token>/", views.confirm_subscription, name="confirm_subscription"),
     path("unsubscribe/<uuid:token>/", views.unsubscribe, name="unsubscribe"),
     path("automation/post-emails/", views.run_post_email_automation, name="run_post_email_automation"),

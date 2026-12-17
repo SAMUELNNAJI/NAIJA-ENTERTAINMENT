@@ -9,6 +9,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.core.mail import EmailMultiAlternatives
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.http import Http404, HttpResponseNotFound, JsonResponse
@@ -213,6 +214,7 @@ def home(request):
             "popular_posts": popular_posts,
             "latest_posts": _post_cards(request, latest_story_posts),
             "market_roundups": _post_cards(request, market_roundup_posts),
+            "nav_active": "home",
         },
     )
 
@@ -354,6 +356,37 @@ def page(request, slug):
     return render(request, template)
 
 
+@require_POST
+def contact_submit(request):
+    full_name = (request.POST.get("fullName") or "").strip()
+    email = (request.POST.get("email") or "").strip()
+    whatsapp = (request.POST.get("whatsapp") or "").strip()
+    subject = (request.POST.get("subject") or "").strip()
+    message = (request.POST.get("message") or "").strip()
+    whatsapp_digits = re.sub(r"\D", "", whatsapp)
+    if not all((full_name, email, whatsapp, subject, message)):
+        return JsonResponse({"ok": False, "error": "Please complete all required fields."}, status=400)
+    if not (7 <= len(whatsapp_digits) <= 15):
+        return JsonResponse({"ok": False, "error": "Enter a valid WhatsApp number."}, status=400)
+
+    recipients = settings.ADMIN_NOTIFICATION_EMAILS or ["info@thenigeriaentrepreneur.com"]
+    mail = EmailMultiAlternatives(
+        subject=f"Website enquiry: {subject}",
+        body=f"Name: {full_name}\nEmail: {email}\nWhatsApp: {whatsapp}\nSubject: {subject}\n\n{message}",
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=recipients,
+        reply_to=[email],
+    )
+    try:
+        sent = mail.send()
+    except Exception as exc:
+        logger.exception("Contact enquiry email failed")
+        return JsonResponse({"ok": False, "error": "We could not send your message right now. Please email info@thenigeriaentrepreneur.com."}, status=503)
+    if sent != 1:
+        return JsonResponse({"ok": False, "error": "The email service could not accept your message."}, status=503)
+    return JsonResponse({"ok": True, "message": "Thank you! Your message has been sent."})
+
+
 def article(request, slug):
     try:
         template = content.ARTICLES[slug]
@@ -366,11 +399,25 @@ def market_briefs(request):
     """Daily market reviews — a dedicated destination for readers who come back
     specifically for the market briefs we publish on the site and socials."""
     posts = Post.published().filter(category="finance").order_by("-published_at")
+    hero_slides = _hero_slides(request, posts)
+    if not hero_slides:
+        hero_slides = [{
+            "title": "Market Briefs",
+            "excerpt": "Daily market reviews covering NGX stocks, crypto, forex and commodities — the numbers Nigerian entrepreneurs and investors need.",
+            "tag": "Finance",
+            "badge": "Daily",
+            "url": "/markets/",
+            "image": "img/photos/coins.jpg",
+            "is_external_image": False,
+            "date": "", "iso": "", "time": 0,
+            "is_featured": True,
+        }]
     return render(
         request,
         "pages/market_briefs.html",
         {
             "posts": _post_cards(request, posts[:12]),
+            "hero_slides": hero_slides,
             "nav_active": "briefs",
         },
     )

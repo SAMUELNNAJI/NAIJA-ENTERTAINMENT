@@ -1,12 +1,12 @@
 {% load static %}
-{% if sponsor_ads %}
+{% if sponsor_modal_ads %}
 <div id="spModal"
      class="sp-modal"
      role="dialog"
      aria-modal="true"
      aria-label="Sponsored offers"
      tabindex="-1"
-     data-sp-total="{{ sponsor_ads|length }}"
+     data-sp-total="{{ sponsor_modal_ads|length }}"
      hidden>
 
   <div class="sp-modal__backdrop" data-sp-close aria-hidden="true"></div>
@@ -26,9 +26,9 @@
         <span>Sponsored</span>
       </div>
 
-      {% if sponsor_ads|length > 1 %}
+      {% if sponsor_modal_ads|length > 1 %}
       <div class="sp-modal__counter" aria-live="polite">
-        <span id="spCurrentNum">1</span> / {{ sponsor_ads|length }}
+        <span id="spCurrentNum">1</span> / {{ sponsor_modal_ads|length }}
       </div>
       {% endif %}
 
@@ -41,7 +41,7 @@
     </div>
 
     <!-- PROGRESS BAR (only when multiple ads) -->
-    {% if sponsor_ads|length > 1 %}
+    {% if sponsor_modal_ads|length > 1 %}
     <div class="sp-modal__progress" aria-hidden="true">
       <div class="sp-modal__progress-bar" id="spProgressBar"></div>
     </div>
@@ -49,7 +49,7 @@
 
     <!-- AD STAGE — all ads from DB -->
     <div class="sp-modal__stage">
-      {% for ad in sponsor_ads %}
+      {% for ad in sponsor_modal_ads %}
       <a class="sp-modal__item{% if forloop.first %} is-current{% endif %}"
          data-sponsor-item
          href="{{ ad.redirect_url }}"
@@ -57,11 +57,15 @@
          rel="sponsored noopener noreferrer">
 
         <div class="sp-modal__media">
+          {% if ad.media_type == "video" and ad.video_url %}
+          <video class="sp-modal__img" src="{{ ad.video_url }}" muted loop autoplay playsinline></video>
+          {% else %}
           <img class="sp-modal__img"
                src="{% if ad.is_external_image %}{{ ad.image_url }}{% else %}{% static ad.image_url %}{% endif %}"
                alt="{{ ad.title }}"
                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
                decoding="async">
+          {% endif %}
           <span class="sp-modal__media-shine" aria-hidden="true"></span>
         </div>
 
@@ -94,9 +98,9 @@
     </div>
 
     <!-- DOTS -->
-    {% if sponsor_ads|length > 1 %}
+    {% if sponsor_modal_ads|length > 1 %}
     <div class="sp-modal__dots" role="group" aria-label="Sponsored offers">
-      {% for ad in sponsor_ads %}
+      {% for ad in sponsor_modal_ads %}
       <button class="sp-modal__dot{% if forloop.first %} is-active{% endif %}"
               type="button"
               data-sp-dot="{{ forloop.counter0 }}"

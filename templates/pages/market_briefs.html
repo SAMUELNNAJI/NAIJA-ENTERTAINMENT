@@ -8,22 +8,14 @@
 {% block og_type %}website{% endblock %}
 {% block og_title %}Market Briefs — Daily Market Reviews{% endblock %}
 {% block og_description %}Daily market briefs and market reviews from The Nigerian Entrepreneur.{% endblock %}
+{% block og_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
+{% block twitter_title %}Market Briefs — Daily Market Reviews{% endblock %}
+{% block twitter_description %}Daily market briefs and market reviews from The Nigerian Entrepreneur.{% endblock %}
+{% block twitter_image %}{% if hero_slides.0.is_external_image %}{{ hero_slides.0.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static hero_slides.0.image %}{% endif %}{% endblock %}
 
 {% block content %}
-<!-- ================= HERO ================= -->
-<section class="page-hero t-finance">
-  <div class="hero-scene hero-scene--cover"><img src="{% static 'img/photos/coins.jpg' %}" alt="Market data and charts"></div>
-  <div class="container page-hero__body">
-    <nav class="crumbs"><a href="{% url 'home' %}">Home</a><span>›</span>Market Briefs</nav>
-    <span class="badge-live">Published daily</span>
-    <h1>Market Briefs</h1>
-    <p>Daily market reviews covering the NGX, crypto, forex and commodities — the numbers Nigerian entrepreneurs and investors need to start the day informed.</p>
-    <div class="page-hero__actions">
-      <a class="btn btn--outline-light" href="{% url 'markets' %}">Markets Watch <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      <a class="btn btn--outline-light" href="{% url 'currency_converter' %}">Currency Converter <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-  </div>
-</section>
+{% include "includes/editorial_hero.html" %}
+{% include "includes/market_ticker.html" %}
 
 <!-- ================= MARKET BRIEFS ================= -->
 <div class="container section" data-filter-scope>
@@ -33,24 +25,32 @@
   </div>
 
   {% if posts %}
-  <div class="cat-grid">
-    {% for article in posts %}
-    {% with feature=forloop.first %}
-    <article class="mini-card reveal{% if feature %} feature-card--spotlight{% endif %}" data-tags="{{ article.filter_tag|default:article.tags }}">
-      <a href="{{ article.url }}">
+  <div class="cat-grid market-briefs-grid">
+    {% with feature=posts.0 %}
+    <article class="feature-card feature-card--spotlight reveal" data-tags="{{ feature.filter_tag|default:feature.tags }}">
+      <a href="{{ feature.url }}">
         <div class="media">
-          <img src="{% if article.is_external_image %}{{ article.image }}{% else %}{% static article.image %}{% endif %}" alt="{{ article.alt }}">
-          {% if feature %}<span class="media__tag">Featured</span>{% endif %}
+          <img src="{% if feature.is_external_image %}{{ feature.image }}{% else %}{% static feature.image %}{% endif %}" alt="{{ feature.alt }}">
+          <span class="media__tag">Featured</span>
         </div>
-        <div>
-          <span class="tagline tag-green">{{ article.tag }}</span>
-          <h4><a href="{{ article.url }}">{{ article.title }}</a></h4>
-          <div class="mini-card__meta"><time datetime="{{ article.iso }}">{{ article.date }}</time><span class="dot">•</span><span>{{ article.time }} min read</span></div>
+        <div class="feature-card__body">
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.excerpt|truncatewords:28 }}</p>
+          <div class="mini-card__meta">
+            <span>{{ feature.author }}</span>
+            <span class="dot">•</span><time datetime="{{ feature.iso }}">{{ feature.date }}</time>
+            <span class="dot">•</span><span>{{ feature.time }} min read</span>
+          </div>
+          <span class="feature-card__cta">Read full story <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
     </article>
     {% endwith %}
-    {% endfor %}
+    <div class="article-stack" style="display:contents">
+      {% for article in posts|slice:"1:5" %}
+      {% include "includes/mini_card.html" with hidden=False %}
+      {% endfor %}
+    </div>
   </div>
   {% else %}
   <p style="text-align:center;color:var(--muted);font-size:14.5px;padding:40px 0">No market briefs published yet — check back soon.</p>

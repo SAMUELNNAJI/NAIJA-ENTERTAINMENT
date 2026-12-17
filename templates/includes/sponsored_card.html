@@ -12,7 +12,11 @@
       <aside class="site-sponsor{% if forloop.first %} is-current{% endif %}"
              data-rotator-item>
 
-        {% if ad.image_url %}
+        {% if ad.media_type == "video" and ad.video_url %}
+        <div class="site-sponsor__art" aria-hidden="true">
+          <video src="{{ ad.video_url }}" muted loop autoplay playsinline></video>
+        </div>
+        {% elif ad.image_url %}
         <div class="site-sponsor__art" aria-hidden="true">
           <img src="{% if ad.is_external_image %}{{ ad.image_url }}{% else %}{% static ad.image_url %}{% endif %}"
                alt=""

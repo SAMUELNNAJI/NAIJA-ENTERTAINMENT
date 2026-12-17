@@ -201,7 +201,9 @@ PUBLIC_SITE_URL = os.environ.get(
 ).rstrip("/")
 ADMIN_NOTIFICATION_EMAILS = [
     email.strip()
-    for email in os.environ.get("ADMIN_NOTIFICATION_EMAILS", "").split(",")
+    for email in os.environ.get(
+        "ADMIN_NOTIFICATION_EMAILS", "info@thenigeriaentrepreneur.com"
+    ).split(",")
     if email.strip()
 ]
 LOW_POST_VIEW_THRESHOLD = int(os.environ.get("LOW_POST_VIEW_THRESHOLD", "100"))

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Media Kit & Advertising — The Nigerian Entrepreneur{% endblock %}
+{% block meta_description %}Explore The Nigerian Entrepreneur media kit, advertising packages, creative specifications and partnership rates.{% endblock %}
+{% block page_id %}media-kit{% endblock %}
+
+{% block content %}
+<style>
+  .media-kit-page{background:var(--bg)}
+  .media-kit-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .media-kit-actions .btn--outline{border:1px solid rgba(255,255,255,.65);color:#fff;background:rgba(255,255,255,.06)}
+  .media-kit-section{padding:64px 0}
+  .media-kit-section--white{background:var(--panel,var(--white))}
+  .media-kit-kicker{color:var(--green-700);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.16em}
+  .media-kit-title{font-size:clamp(28px,4vw,46px);line-height:1.05;margin:10px 0 18px}
+  .audience-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+  .audience-copy{font-size:18px;line-height:1.75;color:var(--muted)}
+  .pillar-list{display:grid;gap:12px}
+  .pillar{background:var(--panel,var(--white));border:1px solid var(--line);border-left:4px solid var(--green-700);padding:18px 20px}
+  .pillar strong{display:block;margin-bottom:5px}
+  .pillar span{color:var(--muted);line-height:1.5}
+  .rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .rate-card{background:var(--panel,var(--white));border:1px solid var(--line);box-shadow:0 12px 35px rgba(15,47,40,.06);padding:26px;display:flex;flex-direction:column}
+  .rate-card__top{display:flex;justify-content:space-between;gap:16px;align-items:start}
+  .rate-card h3{font-size:22px;margin:0 0 5px}
+  .rate-card__tag{color:var(--muted);font-size:13px}
+  .rate-card__price{color:var(--green-700);font-size:24px;font-weight:850;white-space:nowrap}
+  .rate-card__price small{display:block;color:var(--muted);font-size:11px;text-align:right;font-weight:700}
+  .rate-card ul{margin:18px 0 20px;padding-left:18px;color:var(--muted);line-height:1.65;flex:1}
+  .rate-card__best{border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--muted)}
+  .spec-table{width:100%;border-collapse:collapse;background:var(--panel,var(--white))}
+  .spec-table th,.spec-table td{padding:16px;border:1px solid var(--line);text-align:left;vertical-align:top}
+  .spec-table th{background:#092f2a;color:#fff;font-size:13px}
+  .spec-table td{color:var(--muted)}
+  .spec-table td strong{color:var(--ink)}
+  .booking{display:grid;grid-template-columns:1.15fr .85fr;gap:32px}
+  .booking-card{background:#092f2a;color:#fff;padding:34px}
+  .booking-card h3{font-size:28px;margin:0 0 12px}
+  .booking-card p{color:#cbd9d5;line-height:1.65}
+  .booking-card .btn{background:#fff;color:#092f2a;margin-top:12px}
+  .process{display:grid;gap:14px}
+  .process-item{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start}
+  .process-item span{width:42px;height:42px;border-radius:50%;background:var(--green-50);color:var(--green-700);display:grid;place-items:center;font-weight:850}
+  .process-item p{margin:3px 0 0;color:var(--muted);line-height:1.5}
+  @media(max-width:800px){
+    .audience-grid,.booking{grid-template-columns:1fr}
+    .rate-grid{grid-template-columns:1fr}
+    .spec-table{display:block;overflow-x:auto;white-space:nowrap}
+  }
+</style>
+
+<div class="media-kit-page">
+  <section class="page-hero t-services">
+    <div class="hero-scene"><img src="{% static 'img/photos/cafe.jpg' %}" alt="Entrepreneur workspace"></div>
+    <div class="container page-hero__body">
+      <nav class="crumbs"><a href="{% url 'home' %}">Home</a><span>›</span>Media kit</nav>
+      <h1>Media Kit &amp; Advertising</h1>
+      <p>Reach ambitious Nigerians through search-driven business, finance and wealth-building content amplified across our multi-channel ecosystem.</p>
+      <div class="media-kit-actions page-hero__actions">
+        <a class="btn btn--primary" href="{% url 'page' 'contact' %}?subject=advertising&message=I%27d%20like%20to%20discuss%20a%20media%20kit%20advertising%20package.">Enquire now</a>
+        <a class="btn btn--outline" href="{% static 'docs/the-nigerian-entrepreneur-media-kit.pdf' %}" download>Download PDF</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="media-kit-section media-kit-section--white">
+    <div class="container audience-grid">
+      <div>
+        <div class="media-kit-kicker">Audience &amp; editorial pillars</div>
+        <h2 class="media-kit-title">Built for Nigerians ready to grow</h2>
+        <p class="audience-copy">The Nigerian Entrepreneur is a digital business, personal finance and wealth-building publication for Nigerian professionals, retail investors, side-hustle builders, creators and SME founders seeking practical money and growth tools.</p>
+      </div>
+      <div class="pillar-list">
+        <div class="pillar"><strong>High-intent investing</strong><span>US &amp; Nigerian stock investing, digital assets and crypto safety.</span></div>
+        <div class="pillar"><strong>Business infrastructure</strong><span>SME banking, payment rails, business registration and tax compliance.</span></div>
+        <div class="pillar"><strong>Creator monetization</strong><span>Practical guidance for creators growing and earning from digital audiences.</span></div>
+        <div class="pillar"><strong>Multi-channel reach</strong><span>Editorial amplified across Instagram, YouTube, Facebook and X through daily round-ups, educational carousels and short-form video.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="media-kit-section">
+    <div class="container">
+      <div class="media-kit-kicker">Advertising &amp; sponsorship</div>
+      <h2 class="media-kit-title">Packages designed for measurable impact</h2>
+      <div class="rate-grid">
+        <article class="rate-card">
+          <div class="rate-card__top"><div><h3>Founding Sponsor Pilot</h3><span class="rate-card__tag">30-day trial</span></div><div class="rate-card__price">₦50,000<small>introductory rate</small></div></div>
+          <ul><li>30-day in-article display banner across finance &amp; business articles</li><li>2 branded social media posts (IG, FB, X &amp; YouTube)</li><li>Custom UTM click tracking</li></ul>
+          <div class="rate-card__best"><strong>Best for:</strong> First-time brand partners testing ROI</div>
+        </article>
+        <article class="rate-card">
+          <div class="rate-card__top"><div><h3>Sponsored Feature</h3><span class="rate-card__tag">Evergreen SEO · one-time</span></div><div class="rate-card__price">₦75,000<small>one-time</small></div></div>
+          <ul><li>Dedicated SEO-optimized review or how-to article (800–1,200 words)</li><li>Permanently published on the blog</li><li>Do-follow/tracked CTA links and social launch across all 4 channels</li></ul>
+          <div class="rate-card__best"><strong>Best for:</strong> Fintech apps, SaaS &amp; B2B services</div>
+        </article>
+        <article class="rate-card">
+          <div class="rate-card__top"><div><h3>Growth Bundle</h3><span class="rate-card__tag">30-day campaign</span></div><div class="rate-card__price">₦120,000<small>per month</small></div></div>
+          <ul><li>30-day prime in-article &amp; sidebar banner placement</li><li>1 permanent Sponsored SEO Article</li><li>1 custom short-form video skit/reel and 4 social mentions</li><li>End-of-month performance report</li></ul>
+          <div class="rate-card__best"><strong>Best for:</strong> Product launches &amp; user acquisition</div>
+        </article>
+        <article class="rate-card">
+          <div class="rate-card__top"><div><h3>Category Partner</h3><span class="rate-card__tag">Quarterly exclusive</span></div><div class="rate-card__price">₦300,000<small>per quarter</small></div></div>
+          <ul><li>Category exclusivity for 90 days (for example, WealthTech or SME Banking)</li><li>Site-wide banner rotation</li><li>3 SEO articles and 3 short video features</li><li>Priority newsletter and round-up mentions</li></ul>
+          <div class="rate-card__best"><strong>Best for:</strong> Market leaders seeking sustained share of voice</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="media-kit-section media-kit-section--white">
+    <div class="container">
+      <div class="media-kit-kicker">Creative specifications</div>
+      <h2 class="media-kit-title">Placement standards</h2>
+      <table class="spec-table">
+        <thead><tr><th>Placement slot</th><th>Recommended size</th><th>File format</th><th>Visibility &amp; notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>In-article sponsored banner</strong></td><td>728 × 90 px or 1200 × 628 px</td><td>JPG, PNG, WebP (≤200 KB)</td><td>Placed mid-article within high-traffic guides; responsive across mobile &amp; desktop.</td></tr>
+          <tr><td><strong>Sidebar / widget display</strong></td><td>300 × 250 px or 300 × 600 px</td><td>JPG, PNG, WebP (≤200 KB)</td><td>Visible alongside desktop article views and category archive pages.</td></tr>
+          <tr><td><strong>Short-form video feature</strong></td><td>1080 × 1920 px (9:16)</td><td>MP4 (30–60 sec)</td><td>Produced by our creator team or supplied by the brand; cross-posted on IG, YouTube, Facebook &amp; X.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="media-kit-section">
+    <div class="container booking">
+      <div class="booking-card">
+        <h3>Ready to partner with us?</h3>
+        <p>All campaigns include custom UTM parameter setup so your team can track referral traffic and conversions directly in your analytics dashboard. Placements are uncluttered, with 2–3 active ad slots site-wide.</p>
+        <a class="btn" href="{% url 'page' 'contact' %}?subject=advertising&message=I%27d%20like%20to%20book%20an%20advertising%20campaign.">Book a campaign</a>
+      </div>
+      <div>
+        <div class="media-kit-kicker">Campaign process</div>
+        <div class="process">
+          <div class="process-item"><span>1</span><div><strong>Choose a package</strong><p>Tell us your goal, audience and preferred placement.</p></div></div>
+          <div class="process-item"><span>2</span><div><strong>Approve the creative</strong><p>We align formats, messaging and campaign timing.</p></div></div>
+          <div class="process-item"><span>3</span><div><strong>Launch &amp; track</strong><p>Custom UTMs connect referral activity to your analytics.</p></div></div>
+        </div>
+        <p style="margin-top:22px">Questions or custom creative production?<br><a href="mailto:info@thenigeriaentrepreneur.com" style="font-weight:800">info@thenigeriaentrepreneur.com</a></p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -263,8 +263,17 @@ class EmailDelivery(models.Model):
 
 class SponsorAd(models.Model):
     """A site-wide sponsor campaign managed from the admin panel."""
+    MEDIA_CHOICES = [("image", "Image"), ("video", "Video")]
+    PLACEMENT_CHOICES = [
+        ("both", "Sponsored card and modal"),
+        ("card", "Sponsored card only"),
+        ("modal", "Sponsored modal only"),
+    ]
     title = models.CharField(max_length=140)
-    image_url = models.CharField(max_length=500, help_text="Image URL or path under assets/.")
+    media_type = models.CharField(max_length=8, choices=MEDIA_CHOICES, default="image")
+    image_url = models.CharField(max_length=500, blank=True, help_text="Image URL or path under assets/.")
+    video_url = models.CharField(max_length=500, blank=True, help_text="Uploaded or externally hosted MP4 URL.")
+    placement = models.CharField(max_length=8, choices=PLACEMENT_CHOICES, default="both")
     redirect_url = models.URLField(help_text="Where the banner opens when clicked.")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

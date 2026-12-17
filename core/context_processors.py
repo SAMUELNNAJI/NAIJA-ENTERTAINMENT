@@ -19,7 +19,11 @@ NO_AD_URL_NAMES = {
 
 
 def active_sponsor_ads(request):
-    return {"sponsor_ads": SponsorAd.objects.filter(is_active=True)[:20]}
+    ads = SponsorAd.objects.filter(is_active=True)
+    return {
+        "sponsor_ads": ads.exclude(placement="modal")[:20],
+        "sponsor_modal_ads": ads.exclude(placement="card")[:20],
+    }
 
 
 def show_ads(request):

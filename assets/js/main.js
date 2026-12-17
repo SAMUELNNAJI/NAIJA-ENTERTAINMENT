@@ -506,15 +506,41 @@
         if (!firstBad) firstBad = emailField;
       }
 
+      var whatsappField = $('input[name="whatsapp"]', form);
+      if (whatsappField) {
+        var whatsappDigits = whatsappField.value.replace(/\D/g, '');
+        if (whatsappDigits.length < 7 || whatsappDigits.length > 15) {
+          whatsappField.style.borderColor = '#ef4444';
+          if (!firstBad) firstBad = whatsappField;
+        }
+      }
+
       if (firstBad) {
         if (status) { status.textContent = 'Please complete the highlighted fields.'; status.style.color = '#dc2626'; status.classList.add('is-visible'); }
         firstBad.focus();
         return;
       }
 
-      if (status) { status.textContent = 'Thank you! Your message has been sent — we usually reply within one business day.'; status.style.color = ''; status.classList.add('is-visible'); }
-      form.reset();
-      toast('Message sent successfully');
+      var submitButton = $('button[type="submit"]', form);
+      if (submitButton) submitButton.disabled = true;
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      }).then(function (response) {
+        return response.json().catch(function () { return { ok: false, error: 'We could not send your message right now.' }; });
+      }).then(function (result) {
+        if (status) {
+          status.textContent = result.ok ? result.message : (result.error || 'We could not send your message right now.');
+          status.style.color = result.ok ? '' : '#dc2626';
+          status.classList.add('is-visible');
+        }
+        if (result.ok) { form.reset(); toast('Message sent successfully'); }
+      }).catch(function () {
+        if (status) { status.textContent = 'We could not send your message right now. Please try again.'; status.style.color = '#dc2626'; status.classList.add('is-visible'); }
+      }).finally(function () {
+        if (submitButton) submitButton.disabled = false;
+      });
     });
 
     $$('input, select, textarea', form).forEach(function (field) {
@@ -584,6 +610,7 @@
 
     var current = 0;
     var timer = null;
+    var autoAdvanceDelay = 10000;
     var reducedMotion = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -601,14 +628,17 @@
     }
 
     function stop() {
-      if (timer) window.clearInterval(timer);
+      if (timer) window.clearTimeout(timer);
       timer = null;
     }
 
     function start() {
       stop();
       if (!reducedMotion && !document.hidden) {
-        timer = window.setInterval(function () { show(current + 1); }, 7000);
+        timer = window.setTimeout(function advance() {
+          show(current + 1);
+          start();
+        }, autoAdvanceDelay);
       }
     }
 
@@ -627,8 +657,6 @@
       });
     });
 
-    hero.addEventListener('mouseenter', stop);
-    hero.addEventListener('mouseleave', start);
     hero.addEventListener('focusin', stop);
     hero.addEventListener('focusout', start);
     document.addEventListener('visibilitychange', function () {
@@ -957,12 +985,8 @@
 
     /* ---- open ---- */
     function openModal() {
+      modal.classList.add('is-open');
       modal.removeAttribute('hidden');
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          modal.classList.add('is-open');
-        });
-      });
       document.body.classList.add('sp-modal-open');
       modal.focus();
       if (total > 1) {

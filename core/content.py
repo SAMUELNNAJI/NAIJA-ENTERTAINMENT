@@ -585,6 +585,7 @@ STATIC_PAGES = {
     "services": "pages/services.html",
     "about": "pages/about.html",
     "contact": "pages/contact.html",
+    "media-kit": "pages/media_kit.html",
     "privacy-policy": "pages/privacy_policy.html",
     "terms-of-service": "pages/terms_of_service.html",
     "cookies": "pages/cookies.html",

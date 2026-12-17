@@ -248,10 +248,15 @@ class SponsorAdForm(BootstrapFormMixin, forms.ModelForm):
         label="Banner image upload",
         help_text="JPG, PNG, GIF or WebP up to 15 MB. Uploads are optimized to about 250 KB and keep their full image.",
     )
+    video_upload = forms.FileField(
+        required=False,
+        label="Sponsored video upload",
+        help_text="MP4, WebM or Ogg up to 50 MB. Used for sponsored video placements.",
+    )
 
     class Meta:
         model = SponsorAd
-        fields = ("title", "image_url", "redirect_url", "is_active")
+        fields = ("title", "media_type", "image_url", "video_url", "placement", "redirect_url", "is_active")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -278,8 +283,22 @@ class SponsorAdForm(BootstrapFormMixin, forms.ModelForm):
                 upload.seek(0)
         return upload
 
+    def clean_video_upload(self):
+        upload = self.cleaned_data.get("video_upload")
+        if upload:
+            if upload.size > 50 * 1024 * 1024:
+                raise forms.ValidationError("Sponsored videos must be 50 MB or smaller.")
+            ext = upload.name.rsplit(".", 1)[-1].lower()
+            if ext not in ("mp4", "webm", "ogv", "ogg"):
+                raise forms.ValidationError("Use an MP4, WebM or Ogg video.")
+        return upload
+
     def clean(self):
         cleaned = super().clean()
-        if not (cleaned.get("image_url") or "").strip() and not cleaned.get("cover_upload"):
-            self.add_error("image_url", "Add an image URL or upload a banner image.")
+        media_type = cleaned.get("media_type") or "image"
+        if media_type == "image":
+            if not (cleaned.get("image_url") or "").strip() and not cleaned.get("cover_upload"):
+                self.add_error("image_url", "Add an image URL or upload a banner image.")
+        elif not (cleaned.get("video_url") or "").strip() and not cleaned.get("video_upload"):
+            self.add_error("video_url", "Add a video URL or upload a sponsored video.")
         return cleaned

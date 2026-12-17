@@ -646,6 +646,17 @@ canvas.mad-chart { max-height: 320px; }
 .mad-related__card:hover > img { transform: scale(1.08); }
 .mad-related__card:hover i b { transform: translateX(5px); }
 
+[data-theme="light"] .mad-related__card {
+  border: 1px solid var(--article-line);
+  background: var(--article-panel);
+}
+[data-theme="light"] .mad-related__shade {
+  background: linear-gradient(180deg, rgba(247, 248, 252, .08) 15%, rgba(247, 248, 252, .96) 100%);
+}
+[data-theme="light"] .mad-related__card strong { color: var(--article-ink); }
+[data-theme="light"] .mad-related__card i { color: var(--article-muted); }
+[data-theme="light"] .mad-related__card:hover { background: var(--article-panel); }
+
 @media (max-width: 860px) {
   .mad-related__grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
 }
