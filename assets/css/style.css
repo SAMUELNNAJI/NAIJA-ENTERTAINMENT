@@ -3454,6 +3454,7 @@ body.sp-modal-open { overflow: hidden; }
 /* Keep the existing desktop header, but give its long navigation enough
    room and slightly tighten its rhythm so the creator action stays visible. */
 @media (min-width: 1141px) {
+  .nav__item--home { display: none; }
   .header__inner {
     gap: clamp(10px, 1vw, 16px);
     padding-inline: clamp(16px, 1.5vw, 24px);
