@@ -125,6 +125,7 @@ class PostForm(BootstrapFormMixin, forms.ModelForm):
             "status",
             "is_featured",
             "show_ads",
+            "is_market_report",
         )
         widgets = {
             "excerpt": forms.Textarea(attrs={"rows": 3}),
@@ -140,6 +141,7 @@ class PostForm(BootstrapFormMixin, forms.ModelForm):
         # Only staff may feature posts or toggle ads.
         if user is None or not user.is_staff:
             self.fields.pop("is_featured", None)
+            self.fields.pop("is_market_report", None)
 
     def clean_cover_upload(self):
         upload = self.cleaned_data.get("cover_upload")
@@ -256,7 +258,17 @@ class SponsorAdForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = SponsorAd
-        fields = ("title", "media_type", "image_url", "video_url", "placement", "redirect_url", "is_active")
+        fields = (
+            "title",
+            "media_type",
+            "image_url",
+            "video_url",
+            "placement",
+            "slot",
+            "target_page",
+            "redirect_url",
+            "is_active",
+        )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

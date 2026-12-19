@@ -1118,10 +1118,10 @@
   (function () {
     var rotator = document.querySelector('[data-rotator]');
     if (!rotator) return;
-
     var items   = $$('[data-rotator-item]', rotator);
     var bar     = $('[data-rotator-bar]', rotator);
     var total   = items.length;
+    if (total && !rotator.querySelector('.is-current')) items[0].classList.add('is-current');
     var current = 0;
     var timer   = null;
     var ROTATE_MS = parseInt(rotator.getAttribute('data-rotate-ms'), 10) || 15000;

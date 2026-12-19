@@ -91,6 +91,10 @@ class Post(models.Model):
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="draft")
     is_featured = models.BooleanField(default=False)
     show_ads = models.BooleanField(default=True)
+    is_market_report = models.BooleanField(
+        default=False,
+        help_text="Include this post in the dedicated Daily Market Reports page.",
+    )
     views = models.PositiveIntegerField(default=0)
     published_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -269,11 +273,27 @@ class SponsorAd(models.Model):
         ("card", "Sponsored card only"),
         ("modal", "Sponsored modal only"),
     ]
+    SLOT_CHOICES = [
+        ("", "No named page slot"),
+        ("above", "Above page content"),
+        ("beside", "Beside page content"),
+        ("below", "Below page content"),
+    ]
+    TARGET_PAGE_CHOICES = [
+        ("all", "All pages"),
+        ("home", "Homepage"),
+        ("article", "Article pages"),
+        ("category", "Category pages"),
+        ("markets", "Market tools"),
+        ("market_briefs", "Daily market reports"),
+    ]
     title = models.CharField(max_length=140)
     media_type = models.CharField(max_length=8, choices=MEDIA_CHOICES, default="image")
     image_url = models.CharField(max_length=500, blank=True, help_text="Image URL or path under assets/.")
     video_url = models.CharField(max_length=500, blank=True, help_text="Uploaded or externally hosted MP4 URL.")
     placement = models.CharField(max_length=8, choices=PLACEMENT_CHOICES, default="both")
+    slot = models.CharField(max_length=8, choices=SLOT_CHOICES, blank=True, default="")
+    target_page = models.CharField(max_length=20, choices=TARGET_PAGE_CHOICES, default="all")
     redirect_url = models.URLField(help_text="Where the banner opens when clicked.")
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)

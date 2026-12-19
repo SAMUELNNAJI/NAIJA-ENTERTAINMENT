@@ -19,10 +19,30 @@ NO_AD_URL_NAMES = {
 
 
 def active_sponsor_ads(request):
-    ads = SponsorAd.objects.filter(is_active=True)
+    try:
+        url_name = resolve(request.path_info).url_name or ""
+    except Exception:
+        url_name = ""
+
+    def targets_page(ad):
+        target = ad.target_page
+        if target == "all":
+            return True
+        if target == "article":
+            return url_name in {"article", "blog_detail"}
+        if target == "category":
+            return url_name in {"category", "category_load_more"}
+        return target == url_name
+
+    ads = [ad for ad in SponsorAd.objects.filter(is_active=True) if targets_page(ad)]
     return {
-        "sponsor_ads": ads.exclude(placement="modal")[:20],
-        "sponsor_modal_ads": ads.exclude(placement="card")[:20],
+        "sponsor_ads": [
+            ad for ad in ads if not ad.slot and ad.placement != "modal"
+        ][:20],
+        "sponsor_modal_ads": [
+            ad for ad in ads if not ad.slot and ad.placement != "card"
+        ][:20],
+        "inline_sponsor_ads": [ad for ad in ads if ad.slot][:20],
     }
 
 

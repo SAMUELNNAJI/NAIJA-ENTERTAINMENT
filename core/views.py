@@ -398,7 +398,18 @@ def article(request, slug):
 def market_briefs(request):
     """Daily market reviews — a dedicated destination for readers who come back
     specifically for the market briefs we publish on the site and socials."""
-    posts = Post.published().filter(category="finance").order_by("-published_at")
+    posts = (
+        Post.published()
+        .filter(
+            Q(is_market_report=True)
+            | Q(tags__icontains="market-report")
+            | Q(tags__icontains="market report")
+            | Q(tags__icontains="market_brief")
+            | Q(title__icontains="market report")
+            | Q(title__icontains="market brief")
+        )
+        .order_by("-published_at", "-pk")
+    )
     hero_slides = _hero_slides(request, posts)
     if not hero_slides:
         hero_slides = [{

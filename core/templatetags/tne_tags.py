@@ -38,6 +38,7 @@ def ad_for_slot(sponsor_ads, slot):
     """
     if slot not in AD_SLOT_ORDER:
         return None
-    ads = list(sponsor_ads or [])
-    index = AD_SLOT_ORDER.index(slot)
-    return ads[index] if index < len(ads) else None
+    for ad in sponsor_ads or []:
+        if getattr(ad, "slot", "") == slot:
+            return ad
+    return None

@@ -1,4 +1,4 @@
-{% load static %}
+{% load static tne_tags %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -271,13 +271,24 @@
   </div>
 </header>
 
+{% if show_ads %}
+{% ad_for_slot inline_sponsor_ads "above" as above_ad %}
+{% if above_ad %}{% include "includes/ad_slot.html" with ad=above_ad slot="above" %}{% endif %}
+{% endif %}
 <div class="page-grid">
   <main id="main" class="page-main">
 {% block content %}{% endblock %}
+{% if show_ads %}
+{% ad_for_slot inline_sponsor_ads "below" as below_ad %}
+{% if below_ad %}{% include "includes/ad_slot.html" with ad=below_ad slot="below" %}{% endif %}
+{% endif %}
 
   </main>
-
   <aside id="page-sidebar" class="page-sidebar">
+    {% if show_ads %}
+    {% ad_for_slot inline_sponsor_ads "beside" as beside_ad %}
+    {% if beside_ad %}{% include "includes/ad_slot.html" with ad=beside_ad slot="beside" %}{% endif %}
+    {% endif %}
     {% block sidebar %}{% endblock %}
   </aside>
 </div>
